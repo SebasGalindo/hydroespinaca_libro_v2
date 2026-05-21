@@ -1,0 +1,46 @@
+# Directorio de salida de LaTeX
+out/
+
+# Archivos auxiliares de LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fls
+*.fdb_latexmk
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.run.xml
+*.exp
+*.lof
+*.lot
+*.idx
+*.ilg
+*.ind
+*.nav
+*.snm
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+
+# PDF final (descomenta si no quieres versionar el PDF)
+# *.pdf
+
+# Archivos de backup
+*.backup
+*~
+
+# Configuración de VSCode (mantener solo configuraciones de proyecto)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

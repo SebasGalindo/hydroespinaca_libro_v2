@@ -1,0 +1,337 @@
+\section{RESULTADOS}
+
+En esta versión extendida de Hydroespinaca no se buscaba demostrar la viabilidad técnica, por lo que demostraciones técnicas sobre sistemas anteriores no serán directamente incluidos, en este caso se quería generar un valor agregado con los nuevos módulos, los resultados son organizados según los objetivos específicos planteados, mostrando su evidencia funcional y visual y de validación, en el proceso de la presentación de los resultados se variará entre imágenes del sistema en su versión web, su versión móvil y los logs de los microservicios para ver que el funcionamiento es válido en cada punto del flujo de operación.
+
+Se implementaron todos los módulos prometidos integrándose con los microservicios ya existentes mediante comunicación \textbf{MQTT o HTTP}. Para facilitar su orquestación y despliegue, todo el sistema se soporta en contenedores \textbf{Docker}.
+
+\subsection{MEJORA DEL SISTEMA FUZZY Y LAS NOTIFICACIONES}
+
+Se implementó una mejora clave haciendo que visualmente se pudieran operar los cambios para los sistemas fuzzy desde la web y la versión móvil con total facilidad. primero, se tiene una sección amplia donde se ve claramente la posibilidad de realizar distintas acciones para crear, exportar, importar o duplicar. se escogió primero listar los sistemas fuzzy con su información general ya que están cargados de muchos datos y hubiera sido complicado de otra forma ver los sistemas fácilmente, ademas se coloco el estado visible para que el usuario pueda identificar que sistema fuzzy es el encargado de hacer las evaluaciones de lecturas. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/resultados/seccion-inicial-fuzzy.png}
+	\caption{Vista principal web de la sección Fuzzy}
+	\label{fig:seccion-fuzzy-inicial}
+\end{figure}
+
+En estas vistas se puede ver claramente la información mas importante de la que se compone un sistema fuzzy, su nombre, estado, sus entradas, salidas y reglas.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{./src/img/resultados/seccion-fuzzy-main-movil.jpeg}
+	\caption{Vista principal móvil de la sección Fuzzy}
+	\label{fig:seccion-fuzzy-inicial-movil}
+\end{figure}
+
+Pero como el servicio fuzzy no solo debe ser una lista sino también debe permitir configuración, el usuario puede ingresar a cada sistema fuzzy viendo la información mas detallada, con secciones se paradas que ayuden al usuario a ubicarse con comodidad. Las secciones indicadas para las variables y las reglas también permiten una fácil creación de las mismas y sus derivados relacionados. Todos se manejan con formularios explicados que orienten al usuario.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{./src/img/resultados/sistema-fuzzy-detallado.png}
+	\caption{Vista detallada de un sistema fuzzy en web}
+	\label{fig:seccion-fuzzy-detallado-web}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\textwidth]{./src/img/resultados/fuzzy-detallado-movil.jpeg}
+	\caption{Vista detallada de un sistema fuzzy en móvil}
+	\label{fig:seccion-fuzzy-detallado-movil}
+\end{figure}
+
+
+Después, con las demás secciones y sus modales de acompañamiento para la gestión del sistema fuzzy se logro que fuera adaptable al conocimiento del usuario. cada alteración mostrara una ventana de confirmación o pedirá confirmación si es para eliminar. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{./src/img/resultados/seccion-variables-fuzzy-web.png}
+	\caption{Vista detallada de una variable de entrada en web.}
+	\label{fig:seccion-variableentrada-web}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{./src/img/resultados/variable-salida-web.png}
+	\caption{Vista detallada de una variable de salida en web.}
+	\label{fig:seccion-variablesalida-web}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{./src/img/resultados/edicion-fuzzy-web.png}
+	\caption{Vista detallada de el modal para editar en web}
+	\label{fig:seccion-edicionvariable-web}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\textwidth]{./src/img/resultados/terminos-fuzzy-movil.jpeg}
+	\caption{Vista detallada de un sistema fuzzy en móvil}
+	\label{fig:seccion-variablefuzzy-movil}
+\end{figure}
+
+Una parte que se consideraba fundamental era darle la oportunidad al usuario de ver como un término fuzzy podría encajar en el rango de dominio antes de ser creado, por esto el modal de creación tiene su propia gráfica que cambia según los valores digitados por el usuario.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/resultados/crear-editar-variable-web.png}
+	\caption{Vista detallada de el modal para editar un término fuzzy en web}
+	\label{fig:seccion-creaciontermino-web}
+\end{figure}
+
+En cuanto a las reglas, se ejecutó el mismo patrón de diseño para que el usuario siempre tuviera una interacción con la interfaz gráfica lo mas similar posible en todas las secciones.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{./src/img/resultados/reglas-fuzzy-web.png}
+	\caption{Vista detallada las reglas fuzzy en web.}
+	\label{fig:seccion-reglasfuzzy-web}
+\end{figure}
+
+En móvil la vista es más condensada por el alto nivel de información que puede tener una regla.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.35\textwidth]{./src/img/resultados/reglas-fuzzy-movil.jpeg}
+	\caption{Vista detallada las reglas fuzzy en móvil.}
+	\label{fig:seccion-reglasfuzzy-movil}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.45\textwidth]{./src/img/resultados/creacion-regla-web-1.png}
+	\caption{Formulario adaptable para la creación de reglas difusas en web, parte uno.}
+	\label{fig:seccion-crearregla-web}
+\end{figure}
+
+El formulario de crear y editar es compartido gracias al uso de componentes en web, esto permite rellenar sus datos cuando se quiere editar ayudando al usuario para no tener que colocar todos los campos que no quiere cambiar. Este formulario incluye una vista previa de su forma mas lingüística para que el usuario evalué si es lo que quiere incluir.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.45\textwidth]{./src/img/resultados/creacion-reglas-web-2.png}
+	\caption{Formulario adaptable para la creación de reglas difusas en web, parte dos.}
+	\label{fig:seccion-crearregla-web-2}
+\end{figure}
+
+Para la parte más técnica donde se quería dejar una forma de que el usuario pudiera testear el sistema antes de si quiera activarlo se crea la sección de simulación donde se logro tener un formulario adaptado al sistema fuzzy para pedir los valores de entrada para cada variable registrada de forma tal que se le pudiera hacer una evaluación al sistema sin registrarlo en la base de datos y sin enviar instrucciones al servicio de actuadores. la simulación permite ver que reglas se activarían y con que fuerza de disparo lo harían según el calculo del motor fuzzy.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{./src/img/resultados/simulación-fuzzy-web.png}
+	\caption{Vista de la simulación de un sistema fuzzy en web.}
+	\label{fig:simulacion-fuzzy-web}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\textwidth]{./src/img/resultados/simulacion-fuzzy-movil.jpeg}
+	\caption{Vista de la simulación de un sistema fuzzy en móvil.}
+	\label{fig:simulacion-fuzzy-movil}
+\end{figure}
+
+En la parte final de la sección fuzzy se consideró oportuno incluir el historial de evaluaciones que sí influyeron en el servicio de actuadores mostrando un cambio en el entorno del invernadero, se logró mostrar una lista con filtros mas una grafica que ayuda a ver que tantas evaluaciones hace el sistema fuzzy, es importante ver como se puede desglosar cada evaluación y comparar con que fuerza se dispara cada regla. 
+ 
+ \begin{figure}[H]
+ 	\centering
+ 	\includegraphics[width=0.7\textwidth]{./src/img/resultados/historial-evaluaciones-fuzzy-web.png}
+ 	\caption{Vista del historial de un sistema fuzzy en web.}
+ 	\label{fig:historial-fuzzy-web}
+ \end{figure}
+ 
+ \begin{figure}[H]
+ 	\centering
+ 	\includegraphics[width=0.3\textwidth]{./src/img/resultados/historial-fuzzy-movil.jpeg}
+ 	\caption{Vista del historial de un sistema fuzzy en móvil.}
+ 	\label{fig:historial-fuzzy-movil}
+ \end{figure}
+  
+En cuanto a las notificaciones, una de las funcionalidades relacionaba el resultado del buen funcionamiento fuzzy con las notificaciones multi canal, esa era la funcionalidad de resumen diario, la cual se logró enviar por cada canal correctamente, se muestra solamente la información condensada en notificaciones de WhatsApp y notificaciones push por el limite impuesto por los proveedores, en cambio para el envío en correo electrónico se tiene la información mas detallada.
+
+ 
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{./src/img/resultados/resumen-diario-email.png}
+	\caption{Notificación de resumen diario enviada por email.}
+	\label{fig:resumen-dario-email}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\textwidth]{./src/img/resultados/resumen-diario-push-movil.jpeg}
+	\caption{Notificación de resumen diario enviada por la app móvil.}
+	\label{fig:resumen-dario-push-movil}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/resultados/resumen-diario-web.png}
+	\caption{Notificación de resumen diario enviada por el navegador.}
+	\label{fig:resumen-dario-webpush}
+\end{figure}
+
+\subsection{METEOROLOGÍA Y CHATBOT}
+
+Otra de las funcionalidades que conectaba directamente con las notificaciones eran las relacionadas a alertas meteorológicas, estas se pueden ver perfectamente en push móvil o web, ademas en WhatsApp y correo son mas extendidas, se consiguió que tuvieran información precisa y que se vieran consejos para guiar al usuario en la acción proactiva en consecuencia de recibir las notificaciones (solo se coloca la alerta de WhatsApp para no extender tanto la sección).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\textwidth]{./src/img/resultados/alerta-whatsapp.jpeg}
+	\caption{Alerta meteorológica recibida en WhatsApp.}
+	\label{fig:alertas-whastapp}
+\end{figure}
+
+En cuanto a la versión web y móvil para la sección de meteorología se realizaron vistas capaces no solo de ver información del pronostico para el mismo día, sino también para el pronóstico de varias horas después y días después. En cuanto a configuración, se desarrolló correctamente una sección para poder adaptar cada alerta posible según el valor que el usuario quiera poner como limite, o si el usuario no desea ser notificado por esa alerta también puede ser desactivada. Completando esta misma sección, se incluyó una lista de las alertas notificadas y su información precisa para que el usuario pueda volver a verla y estar pendiente, lo que permite que se tenga una forma de ver una alerta que fue notificada pero el usuario accidentalmente borro o deslizó para desaparecerla. 
+
+ \begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{./src/img/resultados/seccion-clima-web-1.png}
+	\caption{Sección principal de meteorología con pronósticos y historial de alertas, parte uno.}
+	\label{fig:clima-web-1}
+\end{figure}
+
+ \begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{./src/img/resultados/seccion-clima-web-2.png}
+	\caption{Sección principal de meteorología con pronósticos y historial de alertas, parte dos.}
+	\label{fig:clima-web-2}
+\end{figure}
+
+ \begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{./src/img/resultados/seccion-clima-web-3.png}
+	\caption{Sección principal de meteorología con pronósticos y historial de alertas, parte tres.}
+	\label{fig:clima-web-3}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\textwidth]{./src/img/resultados/alertas-movil.jpeg}
+	\caption{Lista de alertas en móvil}
+	\label{fig:historial-alertas-movil}
+\end{figure}
+
+Después de comprobar los entregables sobre alertas climáticas y notificaciones, se pasó a realizar pruebas sobre los resultados en el desarrollo del asistente conversacional, la idea era ver si el modelo podía responder correctamente a preguntas sencillas, después ver si en contextos mas específicos podría la recuperación aumentada brindarle datos suficientes para responder correctamente.  
+
+Al ser preguntado por que nombre era mejor ponerle a un nuevo ciclo difuso para una etapa de crecimiento de la espinaca el chatbot utiliza correctamente información de su entrenamiento para explicar al usuario.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/chatbot-movil.jpeg}
+	\caption{Pregunta realizada al chat que no necesita necesariamente datos del sistema}
+	\label{fig:chatbot-pregunta-1}
+\end{figure}
+
+Después al ser preguntado específicamente por una variable del sistema fuzzy activo el chat es capaz de responder por su nombre, sus términos, a que sistema se asocia, si hay otros parecidos y cual es su valor actual. Esto se logró gracias al pasó de contexto de chunks vectorizados sobre ese sistema fuzzy más datos activos sobre reglas fuzzy, activación de actuadores y ultimas lecturas de sensores. como se puede ver en la imagen el nombre está bien respondido y el valor de temperatura es el mismo que en las cartas de lectura de la temperatura de la sección principal.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/chatbot-respuesta.png}
+	\caption{Pregunta realizada al chat que necesita un contexto más específico.}
+	\label{fig:chatbot-pregunta-2}
+\end{figure}
+
+Con este propósito en mente se probó el software con diferentes preguntas mirando que tan relacionado esta lo que se pregunta con la información recuperada y lo que se responde. en los Logs puede verse que el proceso de recuperación en los diferentes microservicios es siempre de 200.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/chatbot-logs01.png}
+	\caption{Logs que demuestran la recuperación de datos en vivo correctamente.}
+	\label{fig:chatbot-logs-1}
+\end{figure}
+
+Así mismo se muestran los logs para esa misma pregunta de los textos recuperados, en los cuales se puede ver información clave para responder correctamente:
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/chatbot-logs-2.png}
+	\caption{Logs que demuestran la recuperación de información vectorizada.}
+	\label{fig:chatbot-logs-2}
+\end{figure}
+
+En los textos se puede comprobar como es recuperada información sobre la variable preguntada en cada uno de los sistemas, si bien podría haberse obtenido información sobre el sistema fuzzy que no fue obtenida los documentos similares tienen la suficiente información para responder con precisión, Este problema de recuperación puede deberse a uso de nombres similares (como es el caso) porque puede confundirse entre sistemas, aún así el modelo es lo suficientemente inteligente para organizar la información cuidadosamente para no engañar al usuario.
+
+\subsection{MÓDULO DE INTELIGENCIA DE NEGOCIO}
+
+En cuanto a los resultados para el modulo de negocio fueron implementadas cuatro vistas en la sección principal de inteligencia de negocio, tres de esas vistas permiten gestionar los registros para puntos clave en el análisis económico. Estos modelos son, primero los costos por servicio ya que estos podrían tener constante cambio se permitió tener varias versiones cada una fechas específicas, segundo los consumos manuales que el usuario digitó en caso de que quiera sumar algún costo extra que el sistema no pueda registrar automáticamente; Tercero, el registro de ciclos de producción, estos registros permiten poder hacer el análisis sobre un ciclo para así en la lógica de software tener todos los cálculos en un rango de fecha y poder comparar con el precio y la cantidad de espinaca producida.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/seccion-main-bi.png}
+	\caption{Vista principal de la sección bussines intelligence en web encargada de la gestión para costos de servicios. }
+	\label{fig:bi-web-costos}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{./src/img/resultados/costos-movil.jpeg}
+	\caption{Vista principal de la sección bussines intelligence en móvil encargada de la gestión para costos de servicios.}
+	\label{fig:bi-movil-costos}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/resultados/seccion-consumos-manuales.png}
+	\caption{Sección web del BI service encargada de la gestión de consumos manuales.}
+	\label{fig:bi-web-consumos}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/cilos-produccion-web.png}
+	\caption{Sección web del BI service encargada de la gestión de ciclos de producción.}
+	\label{fig:bi-web-ciclos}
+\end{figure}
+
+Por ultimo, el análisis de rentabilidad fue exitosamente implementado siendo dinámico para el usuario. como puede registrarse más de un ciclo de producción en un mismo periodo de fechas el usuario puede comparar y saber que precio le resultaría mejor para ser rentable y cuando tendría que producir para no generar perdidas, Además con la inclusión de la consulta al servidor de actuadores para saber que tanto tiempo estuvieron activos los actuadores en ese rango de fechas más el nuevo campo en sus modelos para conocer cuanto es el aproximado consumido en kilowatt por actuador se pueden proveer cálculos operativos de gasto en luz para el usuario. Cada análisis es fácilmente interpretable con colores que guían al usuario y consejos que puede tener en cuenta.
+
+EL primer ejemplo será una comparativa de dos ciclos de producción para el mismo periodo, a cada ciclo se le puso un precio diferente por kilogramo para comprobar como se presentaban los resultados.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/analisis-rentabilidad-web-1-1.png}
+	\caption{Análisis de rentabilidad para un ciclo de producción con alto precio por kilogramo de espinaca producido, parte uno.}
+	\label{fig:analisis-web-1-1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/analisis-rentabilidad-web-1-2.png}
+	\caption{Análisis de rentabilidad para un ciclo de producción con alto precio por kilogramo de espinaca producido, parte dos.}
+	\label{fig:analisis-web-1-2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/analisis-rentabilidad-web-2-1.png}
+	\caption{Análisis de rentabilidad para un ciclo de producción con bajo precio por kilogramo de espinaca producido, parte uno.}
+	\label{fig:analisis-web-2-1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/analisis-rentabilidad-web-2-2.png}
+	\caption{Análisis de rentabilidad para un ciclo de producción con bajo precio por kilogramo de espinaca producido, parte dos.}
+	\label{fig:analisis-web-2-2}
+\end{figure}
+
+Se puede ver que correctamente se visualiza cuando un sistema esta teniendo perdidas o ganancias y que si el rango de fechas es el mismo los datos operativos serán coherentes.
+
+Por ultimo, para comprobar si el calculo de energía consumida por los actuadores era correcto se realizó una prueba en el periodo de tres días comprobando el resultado del software con un medidor inteligente.
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/resultados/consumo-actuadores-3dias.png}
+	\caption{Consumo energético de los actuadores calculado por el software Hydroespinaca en el periodo de 3 días.}
+	\label{fig:consumo-actuadores-1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.35\textwidth]{./src/img/resultados/medidor-inteligente.jpeg}
+	\caption{Consumo energético de los actuadores calculado por el medidor en el periodo de 3 días.}
+	\label{fig:consumo-actuadores-2}
+\end{figure}
+
+Como se puede comprobar, el calculo con los watts aproximados que consume cada actuador es aproximado al valor real, la diferencia de un KiloWatt puede deberse a una regulación hecha por el firmware o el circuito que lo opera, Sin embargo el resultado demuestra una buena fiabilidad.

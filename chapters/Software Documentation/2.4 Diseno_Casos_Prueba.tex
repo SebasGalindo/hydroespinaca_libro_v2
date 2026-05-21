@@ -1,0 +1,129 @@
+\section{DISEÑO DE LOS CASOS DE PRUEBA}
+
+\subsection{ENFOQUE ESTRATÉGICO DEL ANÁLISIS DE CÓDIGO}
+En cuanto respecta al enfoque preferido para los casos de prueba, Hydroespinaca versión extendida mantiene el objetivo de conseguir calidad pasando pruebas de plataformas dedicadas al análisis de código. por este motivo se sigue manejando bajo la misma linea de la primera versión el testear el comportamiento del software sobre cualquier implementación, esto permite permite conocer si la lógica esta bien implementada, la cual es fundamental para que todo el proyecto funcione como es debido.
+
+\subsubsection{ANÁLISIS SELECTIVO Y FOCALIZADO}
+
+Para las métricas de calidad, Se usa SonarQube configurado previamente para obviar clases innecesarias en cobertura, así como en la primera versión con está decisión se evita engaños en los análisis por archivos que en un principio no deberían ser considerados. A diferencia de la primera versión, la que sentó unas bases buenas en varios microservicios, esta ves sí se tiene en cuenta para el análisis de seguridad, mantenibilidad, fiabilidad y zonas posiblemente conflictivas en todas las capas de la arquitectura de todos los proyectos.
+
+ \textbf{Código Analizado (Todas las capas de microservicios):}
+ \begin{itemize}
+        \item \textbf{Domain:} \textit{Entities}, \textit{ValueObjects}, \textit{Services} — el núcleo del comportamiento del sistema.
+        \item \textbf{Application:} \textit{Validators}, \textit{Behaviors} , \textit{Commands}, \textit{Queries}, \textit{Handlers}, \textit{Mappers}— la capa completa de aplicación.
+        \item \textbf{Api/Controllers} — se excluyen las pruebas sin embargo se analiza íntegramente para los otros estándares de calidad .
+        \item \textbf{Infrastructure} — se excluyen las pruebas sin embargo se analiza íntegramente para los otros estándares de calidad.
+\end{itemize}
+
+Esta estrategia permitió revelar que aunque la cobertura era buena en la capa de dominio y las partes mas esenciales de la capa de aplicación, aún se tenían problemas en el resto de la implementación que requerían ser arreglados. En la imagen se puede comprobar como algunos servicios al incluir en el análisis todas las capas bajaron drásticamente incluyendo cosas a optimizar. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/control/comparacion_primer_analisis.png}
+	\caption{Gráfica que muestra como suben las lineas de código a cubrir mientras mas código se incluye en las pruebas.}
+	\label{fig:antes}
+\end{figure}
+
+\subsection{RESULTADOS DE PRUEBAS UNITARIAS Y COBERTURA}
+
+\subsubsection{EJECUCIÓN DE CASOS DE PRUEBA UNITARIOS}
+
+Si bien ya se manejaban pruebas de cada microservicio para su capa de aplicación que confirmaron cualquier implementación nueva manteniendo casi siempre el aproximado 100\% de éxito en su ejecución sobre cada funcionalidad agregada, más adelante estos resultados se complementaron con la mejoría del código en otras buenas prácticas. La ejecución de pruebas unitarias proporciona evidencia del numero de test creados y como mejoraron antes y después, sin embargo el porcentaje de cobertura es mas impreciso que en sonarqube por hacerse nativamente. En análisis posteriores con sonarqube se evidencia la mejora en cobertura.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/control/test_antes.png}
+	\caption{Pruebas en los microservicios antes de mejorar la cobertura}
+	\label{fig:antes}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{./src/img/control/test_nuevos.png}
+	\caption{Pruebas en los microservicios después de mejorar la cobertura}
+	\label{fig:antes}
+\end{figure}
+
+
+\subsubsection{EVOLUCIÓN DE MÉTRICAS DE CALIDAD}
+
+Los resultados obtenidos en SonarQube reflejan que existían archivos a mejorar, algunos con puntuaciones bajas en fiabilidad o seguridad, después de varias mejoras atendiendo a los issues marcados en los análisis todos los servicios menos el servicio de actuadores superaron el umbral del $\mathbf{80\%}$ de cobertura y se bajó el numero de issues marcados para seguridad, fiabilidad y mantenibilidad.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{./src/img/control/primer_analisis_1.png}
+    \caption{Primer Análisis (Antes): Parte uno.}
+    \label{fig:anal_1_prev}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/control/primer_analisis_2.png}
+	\caption{Primer Análisis (Antes): Parte dos.}
+	\label{fig:anal_2_prev}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/control/segundo_analisis_1.png}
+	\caption{Segundo Análisis (Después): Parte uno.}
+	\label{fig:anal_1_after}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/control/segundo_analisis_2.png}
+	\caption{Segundo Análisis (Después): Parte dos.}
+	\label{fig:anal_2_after}
+\end{figure}
+
+
+La siguiente tabla resume el impacto directo de la refactorización y de la nueva estrategia de pruebas, centrada en mantener un mínimo de $\mathbf{80\%}$ de cobertura sobre la lógica crítica:
+
+\begin{longtable}{lrrrr}
+\caption{Comparación resumida de métricas por servicio}
+\label{tab:comparacion}\\
+\toprule
+\textbf{Servicio} & \textbf{Líneas} & \textbf{Cobertura} & \textbf{Issues Seguridad} & \textbf{Issues Fiabilidad} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Servicio} & \textbf{Líneas} & \textbf{Cobertura} & \textbf{Issues Seguridad} & \textbf{Issues Mantenibilidad} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+AuthService (C\#)        & 5.1k  & 97.2\% & 0 & 13 \\
+BffService (C\#)          & 8.5k & 93.1\% & 0 & 241 \\
+FuzzyService (Python)     & 11k & 83.3\% & 0 & 105 \\
+NotificationService (C\#) & 5k  & 99.2\% & 0 & 14 \\
+Actuator Service (C\#)        & 4.4k & 69.2\% & 0 & 56 \\
+Sensor Service (C\#)          & 5.4k & 86.5\% & 0 & 78 \\
+Weather Service (C\#)     & 2.6k & 98.5\% & 0 & 4 \\
+Chatbot Service (C\#) & 2.7k  & 100\% & 0 & 6 \\
+BI Service (C\#) & 2.4k  & 100\% & 0 & 2 \\
+
+\bottomrule
+\end{longtable}
+
+Este análisis en gran cantidad de archivos y en cada una de las capas de la arquitectura de los microservicios permitió comprobar algunos issues ocultos que no se habían tenido en cuenta, por otro lado también permitió ver la gran falta de cobertura sobre el software. Con estos resultados se concluye que los servicios siguen siendo mantenibles, seguros, fiables y están mejor optimizados que antes logrando que Hydroespinaca versión extendida aún con grandes funcionalidades agregadas siga siendo un software que cumple los mejores estándares de calidad.
+
+\subsection{CONCLUSIONES Y PRÓXIMOS PASOS}
+
+\subsubsection{BALANCE ACTUAL DE CALIDAD}
+
+El proyecto logró un avance cualitativo remarcable en comparación con la versión pasada:
+
+\begin{itemize}
+    \item La \textbf{Cobertura de Pruebas} se superó el $\mathbf{80\%}$ en todas las unidades de negocio, solo en Actuator Service se necesita una mejora en cobertura para la capa de aplicación.
+    \item Los \textbf{problemas de seguridad y fiabilidad} fueron eliminados, fortaleciendo el proyecto.
+    \item Se validaron $\mathbf{1872}$ casos de prueba unitarios con una tasa de éxito del $\mathbf{100.00\%}$.
+    \item Todas las métricas proporcionadas por SonarQube se mantienen en nivel \textbf{A} en todos los microservicios.
+\end{itemize}
+
+\subsubsection{LÍNEAS DE MEJORA Y ACCIONES FUTURAS}
+
+Existen dos indicadores claros que marcan una posible mejora futura, primero, en el servicio de actuador aunque se logró subir en gran porcentaje la cobertura sigue faltando más para cumplir con el objetivo de superar el 80\%.
+El otro indicador con margen de mejora es la mantenibilidad, en donde algunos servicios pasaron a tener muchos campos a corregir, estos no fueron modificados directamente en los casos de prueba porque la mayoría son cambios mínimos en nombres de variables o mejores logs, casos con bajo impacto para la funcionalidad del software.
+

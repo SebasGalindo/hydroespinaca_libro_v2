@@ -1,0 +1,376 @@
+\documentclass[12pt, a4paper]{report}
+
+% ==== PACKAGES ====
+\usepackage[spanish]{babel}   % Soporte para español
+% \usepackage[utf8]{inputenc}   % Codificación de entrada (comentado - UTF-8 es default en TeX Live moderno)
+\usepackage[T1]{fontenc}      % Codificación de fuente
+\usepackage{ragged2e}
+
+% Cambiar "Cuadro" por "Tabla" en español
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\listtablename}{Lista de tablas}%
+}
+
+% Geometría para márgenes APA 7 (2.54 cm en todos los lados)
+\usepackage[left=2.54cm,right=2.54cm,top=2.54cm,bottom=2.54cm]{geometry} 
+
+% Fuente Times New Roman 12pt (una de las opciones APA 7)
+\usepackage{times} 
+
+% Interlineado y espacio entre párrafos
+\usepackage{setspace}
+\onehalfspacing               % Interlineado 1.5 para el cuerpo del texto
+\setlength{\parindent}{1.27cm} % Sangría de párrafo APA (0.5 pulgadas)
+\setlength{\parskip}{0pt}     % Sin espacio extra entre párrafos
+
+% Títulos y secciones
+\usepackage{titlesec}
+
+% Encabezado y pie de página
+\usepackage{fancyhdr}
+
+% Figuras
+\usepackage{graphicx}
+\usepackage{caption} % Configurar formato de leyendas de figuras/tablas
+\usepackage{float}   % Para [H] y controlar posición exacta
+
+% Incrustar PDF completos en el documento (Anexos)
+\usepackage{pdfpages}
+
+% Listas (para Anexos A y B)
+\usepackage{enumitem}
+
+% Texto de ejemplo
+\usepackage{lipsum} 
+
+% Hipervínculos
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+% Bibliografía APA 7 con BibLaTeX
+\usepackage[style=apa, backend=biber, url=true]{biblatex}
+\addbibresource{bibliography/references.bib}
+\usepackage{csquotes}
+
+% Tablas avanzadas
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{colortbl} % Para usar \rowcolor y colorear celdas/filas
+\usepackage{booktabs}
+\usepackage{tabularx}
+
+% Código fuente con resaltado de sintaxis
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Configuración de colores para código JSON
+\definecolor{jsonkey}{RGB}{0,0,128}
+\definecolor{jsonstring}{RGB}{0,128,0}
+\definecolor{jsonnumber}{RGB}{255,0,0}
+\definecolor{jsonbg}{RGB}{245,245,245}
+\definecolor{SonarA}{HTML}{4CAF50}
+\definecolor{SonarC}{HTML}{FFEB3B}
+\definecolor{SonarD}{HTML}{FF9800}
+\definecolor{SonarE}{HTML}{F44336}
+% Estilo para JSON
+\lstdefinestyle{json}{
+    basicstyle=\small\ttfamily,
+    backgroundcolor=\color{jsonbg},
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{black!30},
+    numbers=none,
+    xleftmargin=15pt,
+    xrightmargin=15pt,
+    framexleftmargin=10pt,
+    framexrightmargin=10pt,
+    breaklines=true,
+    breakatwhitespace=true,
+    showstringspaces=false,
+    tabsize=2,
+    captionpos=b,
+    aboveskip=10pt,
+    belowskip=10pt,
+    columns=flexible,
+    keepspaces=true,
+    literate=
+        *{:}{{{\color{black}{:}}}}{1}
+        {,}{{{\color{black}{,}}}}{1}
+        {\{}{{{\color{black}{\{}}}}{1}
+        {\}}{{{\color{black}{\}}}}}{1}
+        {[}{{{\color{black}{[}}}}{1}
+        {]}{{{\color{black}{]}}}}{1}
+        {"}{{{\color{jsonstring}{"}}}}{1}
+        {ObjectId}{{{\color{jsonkey}{ObjectId}}}}{8}
+        {String}{{{\color{jsonkey}{String}}}}{6}
+        {Date}{{{\color{jsonkey}{Date}}}}{4}
+        {Double}{{{\color{jsonkey}{Double}}}}{6}
+        {Boolean}{{{\color{jsonkey}{Boolean}}}}{7}
+        {Int}{{{\color{jsonkey}{Int}}}}{3}
+        {Long}{{{\color{jsonkey}{Long}}}}{4}
+        {Array}{{{\color{jsonkey}{Array}}}}{5}
+        {null}{{{\color{jsonnumber}{null}}}}{4}
+}
+% ======================
+% Creación de LISTA DE ANEXOS («exp» es el sufijo del archivo auxiliar)
+% ======================
+\usepackage{tocloft}
+\newlistof{anexos}{exp}{Lista de anexos}
+\newcommand{\anexo}[1]{%
+  \refstepcounter{anexos}%
+  \addcontentsline{exp}{anexos}{\protect\numberline{\theanexos}#1}%
+  \section*{Anexo \theanexos: #1}%
+}
+
+% ==== INTERLINEADO ESPECÍFICO PARA TABLAS Y FIGURAS (APA 7) ====
+% Leyendas en espacio sencillo y fuente small
+\captionsetup{font={singlespacing,small}, labelfont=bf}
+
+% Entorno para tablas con interlineado sencillo en celdas
+\newenvironment{singlespacetable}
+  {\singlespacing\small}
+  {}
+
+% ==== FORMATO DE TÍTULOS (ICONTEC y APA para texto de título) ====
+
+% Capítulos en números romanos, centrados y en mayúsculas (ICONTEC)
+\titleformat{\chapter}[hang]
+  {\normalfont\bfseries\centering\doublespacing} % Centrado, negrita, doble espacio
+  {\Roman{chapter}.}
+  {1em}
+  {\MakeUppercase}
+
+% Secciones (ICONTEC/APA adaptado)
+\titleformat{\section}[hang]
+  {\normalfont\bfseries\doublespacing} 
+  {\thesection}
+  {1em}
+  {}
+
+% Subsecciones (ICONTEC/APA adaptado)
+\titleformat{\subsection}[hang]
+  {\normalfont\bfseries\normalsize\doublespacing}
+  {\thesubsection}
+  {1em}
+  {}
+
+% ==== ESPACIADO ENTRE TÍTULOS Y PÁRRAFOS (APA 7) ====
+\titlespacing*{\chapter}{0pt}{50pt}{20pt}   % Antes/después de capítulo
+\titlespacing*{\section}{0pt}{24pt}{12pt}   % Antes/después de sección
+\titlespacing*{\subsection}{0pt}{24pt}{12pt}% Antes/después de subsección
+
+% ==== CONFIGURACIÓN DE ENCABEZADO Y PIE DE PÁGINA (APA 7) ====
+\pagestyle{fancy}
+\fancyhf{}                    % Limpia encabezado y pie de página
+\fancyfoot[C]{\thepage}       % Página centrada en pie
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Para que “Anexo” aparezca en español y figure en el TOC
+\renewcommand{\appendixname}{Anexo}
+\usepackage[toc,page]{appendix}
+
+\begin{document}
+
+% ==== PORTADA ====
+\begin{titlepage}
+    \centering
+    \singlespacing
+    \vspace*{3cm}
+    {\fontsize{14pt}{16pt}\selectfont\textbf{HYDROESPINACA VERSIÓN DOS, PLATAFORMA WEB Y MÓVIL PARA EL
+    		MONITOREO Y CONTROL DEL RIEGO, LA ILUMINACIÓN Y LA
+    		TEMPERATURA IMPLEMENTANDO INTELIGENCIA ARTIFICIAL
+    		EN UN CULTIVO HIDROPÓNICO DE ESPINACA EN FACATATIVÁ}}
+    \vfill
+    {\fontsize{12pt}{14pt}\selectfont\textbf{AUTOR:} \\[0.5cm]
+    John Sebastián Galindo Hernández}
+    \vfill
+    {\fontsize{12pt}{14pt}\selectfont\textbf{UNIVERSIDAD DE CUNDINAMARCA} \\
+    \textbf{Facultad de Ingeniería} \\
+    \textbf{Programa de Ingeniería de Sistemas} \\[0.5cm]
+    Facatativá, mayo 2026}
+\end{titlepage}
+
+% ==== CONTRAPORTADA ====
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    \singlespacing
+    \vspace*{3cm}
+    {\fontsize{14pt}{16pt}\selectfont\textbf{HYDROESPINACA VERSIÓN DOS, PLATAFORMA WEB Y MÓVIL PARA EL MONITOREO Y CONTROL DEL RIEGO, LA ILUMINACIÓN Y LA TEMPERATURA IMPLEMENTANDO INTELIGENCIA ARTIFICIAL EN UN CULTIVO HIDROPÓNICO DE ESPINACA EN FACATATIVÁ}}
+    
+    \vspace{2cm}
+    
+    {\fontsize{12pt}{14pt}\selectfont\textbf{AUTOR:} \\[0.5cm]
+    John Sebastián Galindo Hernández} \\
+    
+    \vspace{1.5cm}
+    
+    {\textbf{Director:} Ing. Oscar Jobany Gómez Ochoa}
+    
+    \vspace{1.5cm}
+    
+    {GRUPO DE INVESTIGACIÓN DE SISTEMAS Y TECNOLOGÍA DE FACATATIVÁ \textbf{(GISTFA)}}
+    \vfill
+    {\fontsize{12pt}{14pt}\selectfont\textbf{UNIVERSIDAD DE CUNDINAMARCA} \\
+    \textbf{Facultad de Ingeniería} \\
+    \textbf{Programa de Ingeniería de Sistemas} \\[0.5cm]
+    Facatativá, mayo de 2026}
+\end{center}
+
+%----------------------------------------
+% DEDICATORIA
+%----------------------------------------
+\newpage
+\thispagestyle{empty} % sin numeración
+\singlespacing
+\vspace*{4cm}
+\begin{center}
+    {\large\textbf{DEDICATORIA}}\\[2cm] % título centrado
+    \textit{Dedico este trabajo a mis padres, por su apoyo incondicional y su motivación constante, que hacen posible cada logro.
+}
+\end{center}
+
+
+% ==== PÁGINA DE COMPROMISO AUTOR 2 ====
+\newpage
+\thispagestyle{empty}
+\singlespacing
+\vspace*{4cm}
+\begin{center}
+    \textbf{COMPROMISO DE AUTOR}
+\end{center}
+\vspace{1cm}
+\doublespacing
+Yo, \textbf{John Sebastián Galindo Hernández}, con cédula de identidad No. \textbf{1003566091} y con código \textbf{461220127}, estudiante del programa de Ingeniería de Sistemas de la Universidad de Cundinamarca, declaro que:
+  
+\vspace{0.5cm}
+El contenido del presente documento es un reflejo de mi trabajo personal y manifiesto que, ante cualquier notificación de plagio, copia o falta a la fuente original, soy responsable directo legal, económico y administrativo sin afectar al director del trabajo, a la Universidad y a cuantas instituciones hayan colaborado en dicho trabajo, asumiendo las consecuencias derivadas de tales prácticas.
+
+\vspace{2cm}
+\noindent
+\hfill
+\begin{minipage}{0.5\textwidth}
+    \hspace{1.3cm}
+    \includegraphics[width=0.9\linewidth]{src/template/GalindoSebastianSign.png} \\[-1.5cm]
+    \textbf{Firma:} \\
+    \rule{7.4cm}{1pt}
+\end{minipage}
+
+% ==== RESUMEN ====
+\newpage
+\thispagestyle{empty}
+\singlespacing
+\vspace*{3cm}
+\begin{center}
+    \textbf{RESUMEN}
+    \addcontentsline{toc}{chapter}{RESUMEN}
+\end{center}
+\vspace{1cm}
+\doublespacing
+La extensión del proyecto Hydroespinaca representa el escalamiento tecnológico de la plataforma desarrollada para pasar de la gestión automatizada del cultivo hidropónico con un simple conjunto de reglas a ser una plataforma integral y dinámica que cuente con módulos capaces de interactuar de forma más natural con el usuario mientras se adapta proactivamente a cambios climáticos externos e internos garantizando un control y monitoreo del invernadero junto a mejores análisis del consumo en el cultivo y su rentabilidad económica.
+
+Esta adición al proyecto tiene como objetivo principal optimizar la capacidad analítica y operativa de la plataforma mediante integración de cuatro módulos nuevos: un asistente conversacional basado en inteligencia artificial con arquitectura RAG (Retrieval Augmented Generation), una mejora al módulo fuzzy para mayor dinamismo en el motor de lógica difusa permitiendo tener más de un sistema configurado cada uno con reglas independientes y flexibles para casos específicos, una mejora al módulo de notificaciones para permitir recibir información frecuente sobre alertas meteorológicas y resúmenes diarios del invernadero a través de más canales tales como whatsapp o notificaciones en móvil y un módulo sobre inteligencia de negocio que ayude a registrar los consumos, las producciones y la posible rentabilidad que puede tener el invernadero a lo largo del tiempo.
+ 
+La metodología mantiene el desarrollo tecnológico y validación funcional, integrando sensores y actuadores mediante comunicación IoT, un sistema de control inteligente y una interfaz multiplataforma de monitoreo remoto. El enfoque se centra en garantizar una correcta adición de las nuevas funcionalidades a la versión inicial y validar mediante pruebas que funcionen como es esperado.
+
+Como resultado, se entrega una solución funcional que convierte el sistema en una herramienta de gestión integral. Esta versión demuestra que la convergencia entre el IoT, la IA conversacional y el análisis de datos financieros permite una producción hidropónica no solo tecnificada, sino económicamente evaluable para buscar la sostenibilidad y la escalabilidad.
+
+\vspace{0.5cm}
+\textbf{Palabras Clave:} Control Inteligente, RAG, chatbot, Espinaca, Monitoreo, Riego Automatizado, Iluminación, Temperatura, Plataforma Web, Aplicación Móvil, Lógica Difusa, Gestión Dinámica.
+
+% ==== ABSTRACT ====
+\newpage
+\thispagestyle{empty}
+\singlespacing
+\vspace*{3cm}
+\begin{center}
+    \textbf{ABSTRACT}
+    \addcontentsline{toc}{chapter}{ABSTRACT}
+\end{center}
+\vspace{1cm}
+\doublespacing
+The extension of the Hydroespinaca project represents the technological scaling of the developed platform, moving from automated hydroponic crop management based on a simple set of rules to a comprehensive and dynamic platform. This version features modules capable of interacting more naturally with the user while proactively adapting to external and internal climatic changes, ensuring greenhouse control and monitoring alongside improved analysis of crop consumption and economic profitability.
+
+The main objective of this addition to the project is to optimize the platform's analytical and operational capacity through the integration of four new modules: a conversational assistant based on artificial intelligence with RAG (Retrieval-Augmented Generation) architecture; an enhancement to the fuzzy module to provide greater dynamism to the fuzzy logic engine, allowing multiple configured systems—each with independent and flexible rules for specific cases; an improvement to the notification module to enable frequent information regarding weather alerts and daily greenhouse summaries through additional channels such as WhatsApp or mobile push notifications; and a business intelligence module to assist in recording consumption, production, and the potential profitability of the greenhouse over time.
+
+The methodology maintains technological development and functional validation, integrating sensors and actuators through IoT communication, an intelligent control system, and a multiplatform remote monitoring interface. The focus is centered on ensuring the correct addition of the new functionalities to the initial version and validating through testing that they perform as expected.
+
+As a result, a functional solution is delivered that transforms the system into a comprehensive management tool. This version demonstrates that the convergence of IoT, conversational AI, and financial data analysis allows for a hydroponic production that is not only technified but also economically evaluable in the pursuit of sustainability and scalability.
+
+\vspace{0.5cm}
+\textbf{Keywords:} Intelligent Control, RAG, chatbot, Spinach, Monitoring, Automated Irrigation, Lighting, Temperature, Web Platform, Mobile Application, Fuzzy Logic, Dynamic Management.
+
+% ==== ÍNDICES MANUALES COMO CHAPTER CENTRADOS ====
+\newpage
+\pagestyle{plain} % O empty, según prefieras
+\singlespacing   % Índices a espacio sencillo
+
+% 1) ÍNDICE GENERAL
+\makeatletter
+\chapter*{\centering TABLA DE CONTENIDO}
+\@starttoc{toc}  % “toc” = Tabla de Contenido
+\makeatother
+
+\vspace{1.5em} % Si deseas algo de espacio extra
+
+% 2) ÍNDICE DE CUADROS (TABLAS)
+\makeatletter
+\chapter*{\centering Lista de cuadros}
+\addcontentsline{toc}{chapter}{LISTA DE CUADROS}
+\@starttoc{lot}  % “lot” = Lista de Tablas/Cuadros
+\makeatother
+
+\vspace{1.5em}
+
+% 3) ÍNDICE DE FIGURAS
+\makeatletter
+\chapter*{\centering Lista de figuras}
+\addcontentsline{toc}{chapter}{LISTA DE FIGURAS}
+\@starttoc{lof}  % “lof” = Lista de Figuras
+\makeatother
+
+\vspace{1.5em}
+
+% 4) LISTA DE ANEXOS
+\makeatletter
+\chapter*{\centering Lista de anexos}
+\addcontentsline{toc}{chapter}{LISTA DE ANEXOS}
+\@starttoc{exp}  % “exp” = Lista de Anexos (archivo .exp creado por tocloft)
+\makeatother
+
+% ==== INICIO DEL CONTENIDO PRINCIPAL ====
+\newpage
+\pagenumbering{arabic} % Empieza la numeración arábiga (1, 2, 3…)
+\setcounter{page}{1}
+
+% =============================================
+%   CAPÍTULOS CON FORMATO ICONTEC Y CONTENIDO APA 7
+% =============================================
+
+\input{chapters/Introduccion}
+
+\chapter{INFORME DE INVESTIGACIÓN}
+\doublespacing 
+\input{chapters/Investigation Report/1.1 Estado_Del_Arte}
+\input{chapters/Investigation Report/1.2 Linea_De_Investigacion}
+\input{chapters/Investigation Report/1.3 Planteamiento_Problema_Pregunta_Investigacion}
+\input{chapters/Investigation Report/1.4 Objetivo_General_Objetivos_Especificos}
+\input{chapters/Investigation Report/1.5 Alcance_Impacto_Proyecto}
+\input{chapters/Investigation Report/1.6 Metodologia}
+\input{chapters/Investigation Report/1.7 MarcosReferencia}
+
+\chapter{DOCUMENTACIÓN DEL SOFTWARE}
+\doublespacing 
+\input{chapters/Software Documentation/2.1 Plan_Proyecto}
+\input{chapters/Software Documentation/2.2 Determinacion_Requerimientos}
+\input{chapters/Software Documentation/2.3 Especificacion_Diseno}
+\input{chapters/Software Documentation/2.4 Diseno_Casos_Prueba}
+\input{chapters/Software Documentation/2.5 Estimacion_Recursos}
+\input{chapters/Software Documentation/2.6 Resultados}
+\input{chapters/Software Documentation/2.7 Conclusiones_Recomendaciones}
+\input{chapters/Software Documentation/2.8 Bibliografia}
+\input{chapters/Software Documentation/2.9 Anexos}
+
+\end{document}

@@ -1,0 +1,724 @@
+En esta sección están explicados los conceptos que se relacionan directamente con las técnicas, herramientas y funcionalidades usadas en Hydroespinaca, se hace una separación por secciones donde cada una implica la fundamentación teórica y la justificación sobre su aporte en el proyecto.
+\subsubsection{Fundamentación Agronómica y Contextual}
+
+Decir explícitamente que los fundamentos agronómicos del cultivo hidropónico de espinaca, incluyendo los requerimientos físico-químicos óptimos, las técnicas hidropónicas aplicables y la descripción del sistema DFT escalonado implementado, se encuentran detallados en la primera versión de Hydroespinaca \parencite{hydroespinaca_version_1} al inicio del marco teórico de cuya base tecnológica parte la presente extensión de proyecto.
+
+\subsubsection{Control Inteligente en Agricultura Protegida}
+
+\paragraph{Automatización Agrícola y Sistemas MIMO}
+
+La automatización en agricultura protegida busca la optimización en el manejo de variables ambientales como el riego, temperatura, iluminación, humedad, pH, conductividad eléctrica, entre otros haciendo uso de sensores, actuadores y técnicas de control que ayudan en la reducción de intervención humana y aumentan la eficiencia productiva. En referencia a los cultivos hidropónicos, se determina la calidad y el rendimiento del sistema por su microclima de aquí que se busque mantener dentro de rangos estables de forma reiterada. 
+En la actualidad para estos entornos los sistemas de control se clasifican según el número de variables que procesan simultáneamente. sistemas que gestionan una sola variable de entrada y generan una sola salida, es decir, modelos simples pero insuficientes en entornos con variables acopladas entre sí se les conoce como SISO (Single Input, Single Output). Por otro lado, los sistemas MIMO (Multiple Input, Multiple Output) pueden recibir múltiples señales de entrada y producir de igual forma múltiples señales de salida de manera coordinada convirtiéndolos en aproximaciones más realistas del comportamiento en un invernadero. Si se habla sobre el clima en un invernadero se explica como un sistema MIMO no lineal y variante en el tiempo, donde la interdependencia entre las variables evita que se pueda controlar una sola de forma independiente a las demás \parencite{sahour2021greenhouse}. 
+
+Contextualizando Hydroespinaca, el sistema de control opera como un MIMO con entradas de temperatura, humedad, luminosidad, conductividad eléctrica, pH, nivel de agua, temperatura del agua y múltiples salidas asociadas a los actuadores del invernadero. Referente a las salidas, cada actuador es manipulado por dos variables, una que controla la duración de activación y otra que para la potencia o intensidad (control PWM o ON/OFF)  requiriendo del motor de inferencia una evaluación integrada de todas las entradas para generar una respuesta.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/marco_teorico/siso_vs_mimo_logica_difusa.png}
+	\caption{Diagrama conceptual SISO vs MIMO}
+	\label{fig:siso_vs_mimo}
+\end{figure}
+
+\paragraph{Lógica Difusa: Fundamentos y Origen}
+Al hablar de lógica difusa el origen se remonta a 1965 cuando Lotfi A. Zadeh escribe el artículo \citetitle{Zadeh1965} en la revista Information and Control. En el artículo la premisa es que raramente la realidad es descrita de manera precisa y absoluta, existen muchos conceptos como ``temperatura alta`` o ``humedad moderada`` que son explícitamente graduales, no binarios. Por eso Zadeh propuso que un elemento no necesitaba pertenecer o no pertenecer a un conjunto absoluto, sino que puede tener un grado de pertenencia entre 0 y 1, el cual está representado por una función de membresía. Conceptos que amplían la lógica booleana clásica (donde es verdadera o falsa una proposición) hacia un continuo de valores de verdad. Metódicamente, teniendo un universo de discurso $X$, un conjunto difuso $A$ se define como un conjunto de pares ordenados: 
+
+$ A = \{ (x, \mu_A(x)) \mid x \in X \} $ 
+
+donde $\mu_A(x) : X \rightarrow [0,1]$  es la función de membresía que asigna a cada elemento $x$ un grado de pertenencia al conjunto $A$. En la práctica, si la temperatura fuera de $22^\circ C$ tendría un grado de membresía de 0.7 en el conjunto de ``temperatura alta`` y de 0.3 ``en temperatura media`` y en base a estos resultados el sistema toma decisiones en lugar de reaccionar a un todo o nada.
+
+El campo del control difuso nace por el año 1974 con trabajos pioneros como el de Ebrahim Mamdani, quien aplicó por primera vez al control de una planta dinámica, una máquina de vapor a escala, la lógica difusa demostrando que el conocimiento experto manifestado en reglas lingüísticas podía traducirse en acciones efectivas de control sin requerir de un modelo matemático del proceso. Desde ese momento, Mamdani junto a Sedrak Assilian sentaron las bases de los sistemas de inferencia difusa recurrentemente usados en la industria y academia gracias a su artículo \citetitle{mamdani1975experiment}.
+
+\paragraph{El Modelo de inferencia Mamdani}
+Este modelo es el más utilizado en los sistemas de control, especialmente donde el conocimiento del dominio viene de humanos expertos que expresan su criterio mediante reglas de tipo ``SI...ENTONCES``. El proceso con el que se opera se divide en cuatro etapas \parencite{Espitia2010}:
+
+\subparagraph{Fuzzificación:}
+Las entradas del sistema, que son valores numéricos precisos conocidos como crisp y que provienen de los sensores son transformados en grados de membresía con relación a los conjuntos difusos definidos para cada variable. Por ejemplo, una lectura de temperatura de $26^\circ C$ se convierte en alta con grado 0.6 y media con grado 0.4.
+
+\subparagraph{Evaluación de reglas:}
+Cada reglas del sistema tiene la forma ``SI [antecedente] ENTONCES [consecuente]``. En este caso el antecedente puede combinar múltiples condiciones usando operadores lógicos AND (mínimo o producto) y OR (máximo o suma probabilística). Por consiguiente, el resultado de la evaluación del antecedente es un grado de activación de la regla, que recorta la función de membresía del consecuente.
+
+\subparagraph{Agregación:}
+Las salidas que son recortadas de todas las reglas activadas para una misma variable se combinan en un único conjunto difuso mediante la operación de unión (máximo). 
+
+\subparagraph{Defuzzificación:}
+El conjunto difuso ya agregado se convierte de nuevo en un valor numérico de salida que se envía al actuador. Aunque existen varios métodos, el más común es el centroide, que calcula el centro de gravedad del área bajo la curva del conjunto resultante:
+
+\begin{equation}
+	Centroide = \frac{\int x \cdot \mu(x) \, dx}{\int \mu(x) \, dx}
+\end{equation}
+
+Método que produce salidas suaves y continuas, evitando oscilaciones bruscas en los actuadores, comportamiento especialmente adecuado para el control de procesos agrícolas donde la prioridad es la estabilización \parencite{matlab_fuzzy_logic_toolbox}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{./src/img/marco_teorico/defuzzification_methods.png}
+	\caption{Ejemplo del punto resultante en una evaluación fuzzy por diferentes métodos de defuzzificación \parencite{matlab_fuzzy_logic_toolbox}.}
+	\label{fig:deffuzification_methods}
+\end{figure}
+
+Este modelo tiene una fortaleza frente a alternativas como PID y es el no requerir un modelo matemático preciso para el sistema controlado. Esto ayuda en la codificación del conocimiento agronómico con tolerancias inherentes a la incertidumbre o al ruido de sensores.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/marco_teorico/proceso-mamdani.png}
+	\caption{Flujo del proceso Mamdani.}
+	\label{fig:mamdani_process}
+\end{figure}
+
+\paragraph{Funciones de membresía: Tipos y Parámetros}
+
+Según las fuentes \parencite{jang1997neurofuzzy}, una función de membresía (MF) es una representación matemática de un término lingüístico sobre el universo de discurso de una variable. La elección de estas funciones es importante para la interpretación en las lecturas de los sensores afectando directamente la suavidad y precisión de la respuesta por el controlador. Algunas de las funciones más usadas en sistemas de control son:
+
+\subparagraph{Triangular:}
+
+Se define con tres parámetros $\{ a,b, c\}$ donde $a$ y $c$ son los extremos (en 0) y $b$ es el punto máximo (en 1). Es computacionalmente simple y adecuada en términos con valores centrales bien definidos.
+
+\begin{equation}
+	\mu(x; a, b, c) = \max\left( \min\left( \frac{x - a}{b - a}, \frac{c - x}{c - b} \right), 0 \right)
+\end{equation}
+
+\subparagraph{Trapezoidal:} 
+Definida por cuatro parámetros $\{ a, b, c, d\}$. La diferencia con la función triangular es la zona plata máxima entre $b$ y $c$, haciéndolo ideal para representar rangos de condiciones igualmente aceptables. 
+
+\subparagraph{Gaussiana:}
+Se define por la media $\mu$ y la desviación estándar $\sigma$. esta función produce una curva con forma de campana, continua y diferenciable, modelando transiciones graduales entre términos. Se prefiere cuando se necesita suavidad extrema en la respuesta.
+
+\begin{equation}
+	\mu(x; \sigma, c) = e^{ -\frac{(x - c)^2}{2\sigma^2} }
+\end{equation}
+
+\subparagraph{Sigmoidal:} 
+Definida por los parámetros de pendiente $a$ y punto de cruce $c$. En esta función la curva en ``S`` se satura hacia 0 o 1 en los extremos, siendo útil en la representación de términos como ``muy alto`` o ``muy bajo`` sin tener límites superiores o inferiores explícitos. 
+
+\begin{equation}
+	\mu(x; a, c) = \frac{1}{1 + e^{-a(x - c)}}
+\end{equation}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/marco_teorico/tipo_funciones_membresia.png}
+	\caption{Diferentes funciones de membresía en lógica difusa}
+	\label{fig:mf_functions}
+\end{figure}
+
+
+En Hydroespinaca versión extendida el usuario puede seleccionar el tipo de función para cada término lingüístico de cada variable y configurar sus parámetros numéricos desde la interfaz. Esta capacidad convierte el sistema de una configuración fija a una parametrizable. 
+
+\paragraph{Sistemas Difusos Paramétricos y Configurables por el Usuario}
+
+Los sistemas difusos convencionales son estáticos, sus funciones de membresía y reglas se definen en tiempo de diseño y permanecen fijas durante toda la operación (a menos que su código fuente sea modificado). sin embargo, en el contexto real, los rangos óptimos cambian por situaciones como la variedad de la planta, la etapa de crecimiento en la que se encuentre o las condiciones estacionales, lo que genera la necesidad de un sistema capaz de adaptar sus parámetros sin reescribir el código.
+
+Se atribuye el concepto de sistema difuso paramétrico para aquellos donde los valores en las funciones de membresías no están codificados como constantes sino que son variables modificables en tiempo de ejecución. Extender esa funcionalidad al usuario deriva en una interfaz que permita crear, editar, y gestionar estas configuraciones de manera segura, sin exponer la lógica interna del software.
+
+Agregando contexto a este tema, el estándar IEEE Std 1855-2016 Fuzzy Markup Language (FML) se desarrolló para abordar portabilidad e interoperabilidad en sistemas difusos. FML es un lenguaje basado en XML para describir con una estructura específica cada componente en un sistema fuzzy. Esto es tenido en cuenta en los modelos de datos de Hydroespinaca en sus variables, términos, parámetros, reglas y operadores almacenados como documentos que responden al principio de separación entre la definición del sistema y el motor de ejecución propuesto como estándar en FML \parencite{ieee1855_2016}.
+
+\paragraph{Comparativa de Estrategias de Control en Agricultura}
+
+\begin{table}[htbp]
+	\centering
+	\caption{Comparativa de estrategias de control para sistemas agrícolas inteligentes.}
+	\label{tab:comparativa_control}
+	\begin{tabular}{@{}lcccc@{}}
+		\toprule
+		\textbf{Estrategia} & \textbf{\begin{tabular}[c]{@{}c@{}}Requiere \\ modelo mat.\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Interpreta \\ conoc. experto\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Tolerancia a \\ no linealidades\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Costo \\ computacional\end{tabular}} \\ \midrule
+		PID clásico & Sí & No & Baja & Muy bajo \\
+		Lógica Difusa Mamdani & No & Sí (reglas ling.) & Alta & Bajo-medio \\
+		Redes neuronales & No (datos) & No (caja negra) & Muy alta & Alto \\
+		Control Predictivo MPC & Sí (preciso) & No & Alta & Alto \\
+		Híbrido Fuzzy-PID & Parcialmente & Parcialmente & Alta & Medio \\
+		ANFIS (Neuro-Difuso) & No (datos) & Parcialmente & Muy alta & Medio-alto \\ \bottomrule
+	\end{tabular}
+\end{table}
+ 
+ La lógica difusa Mamdani es la mejor para Hydroespinaca al permitir codificar directamente conocimiento agronómico en reglas comprensibles, operar sin modelo matemático y con la arquitectura mejorada de la versión extendida configurable en manos del usuario. 
+ 
+ \paragraph{Técnicas para la Adaptación de Sistemas Difusos}
+ 
+ Para eliminar la limitación estructural que se genera en los sistemas difusos estáticos han surgido investigaciones en control inteligente que desarrollaron enfoques para dotar a estos sistemas en capacidad de adaptación:
+ 
+ \subparagraph{Optimización Mediante Algoritmos Genéticos (GA-Fuzzy)}
+ 
+ Contextualizando, un algoritmo genético (AG) es un procedimiento de búsqueda de alto nivel, independiente del problema, diseñado para encontrar soluciones "suficientemente buenas" (casi óptimas) a problemas complejos de optimización, este algoritmo se inspira en la evolución biológica, Se relaciona al operar sobre una población de posibles soluciones conocidas como cromosomas. Aplicando el algoritmo al área de sistemas difusos, esta población de cromosomas sería un conjunto de parámetros de funciones de membresía, las cuales son evaluadas en cada generación para identificar que tan buena es según una función de aptitud (por ejemplo, el error cuadrático medio entre el comportamiento deseado y el comportamiento dado por el cromosoma). De esta manera va seleccionando las mejores configuraciones para reproducirlas, cruzarlas y mutarlas al final de cada generación hasta completar un número determinado o hasta tener un valor específico por la función de aptitud.
+ 
+ Este algoritmo en un sistema difuso puede codificar parámetros en las funciones de membresía de todas la variables organizándolas como un vector numérico.  El algoritmos explora el espacio de todas las posibilidades evitando quedarse atrapado en mínimos locales que afectan a los métodos de gradiente. Así como se relató en el invernadero con que \cite{khafajeh2023hydroponic} experimentó demostrando membresías optimizadas reduciendo 61\% el error medio en temperatura respecto a controlar con funciones fijas. 
+ 
+ \begin{figure}[H]
+ 	\centering
+ 	\includegraphics[width=0.5\textwidth]{./src/img/marco_teorico/proceso_ga_mf.png}
+ 	\caption{Representación conceptual del flujo en el algoritmo genético para la optimización de funciones de membresía}
+ 	\label{fig:ga_mf_process}
+ \end{figure}
+ 
+ \subparagraph{Sistemas Neuro-Difusos: ANFIS}
+ 
+ El sistema de inferencia Neuro-Difuso Adaptativo (ANFIS) se propuso en 1993 por \citeauthor{jang1993anfis} siendo una herramienta con arquitectura combinada consolidada en la literatura de control inteligente. Tiene como principio unir la capacidad de interpretación con la que ya cuenta la lógica difusa más la capacidad de aprendizaje automático presenciada en las redes neuronales. En ANFIS la estructura que tiene el sistema difuso se presenta como una red neuronal de cinco capas, y los parámetros de las funciones de membresía se ajustan cuando se itera en  un algoritmo de retropropagación híbrido (Backpropagation más mínimos cuadrados) que se encarga de acortar el error entre la salida del sistema y los datos de entrenamiento. 
+ 
+ La arquitectura ANFIS opera así: 
+ 
+ \begin{itemize}
+ 	\item  \textbf{Capa 1 (Fuzzificación)}: Los nodos aplican la función de membresía a la entrada cuyos parámetros son ajustables por el aprendizaje.
+ 	
+ 	\item \textbf{Capa 2 (Producto)}: Calcula el grado de activación para cada regla como el producto de los grados de membresía de sus antecedentes. 
+ 	
+ 	\item \textbf{Capa 3 (Normalización)}: Se normalizan los grados de activación dividiéndolos por la suma total.
+ 	
+ 	\item \textbf{Capa 4 (Consecuente)}: En cada nodo se realiza la ponderación de su salida por el grado de activación normalizado resultante. Los coeficientes presentes en esta capa son parámetros ajustados por los mínimos cuadrados.
+ 	
+ 	\item  \textbf{Capa 5 (Defuzzificación)}: Suma las salidas ponderadas para dar el valor de control final.
+ \end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/marco_teorico/anfis_architecture.png}
+	\caption{Arquitectura ANFIS \parencite{Guerra2024}}
+	\label{fig:anfis_architecture}
+\end{figure}
+
+Este modelo se referencia en el estado del arte para la primera versión de Hydroespinaca, donde \citeauthor{eddine_adaptive_2016} en 2016 demostró superioridad de control y predicción del clima en un invernadero. Más recientemente, otros investigadores propusieron sistemas SA-ANFIS (Simulated Annealing + ANFIS) para controlar una siembra de precisión en agricultura, en ese trabajo, ANFIS ajusta parámetros de riego en tiempo real según la humedad del suelo y la velocidad de operación.
+
+El único problema por el cual ANFIS no era reproducible en Hydroespinaca era la necesidad de un conjunto de datos para el entrenamiento de tamaño considerable. por eso, se opta por el enfoque de ajuste manual guiado.
+
+\subparagraph{Ajuste Paramétrico Manual Guiado}
+
+Aunque las técnicas de adaptación vistas anteriormente tienen buenos resultados, requieren de capacidad computacional añadida o conjunto de datos etiquetados. En el contexto de Hydroespinaca versión dos, se enfoca en mantener un sistema Mamdani con beneficios prácticos como la edición paramétrica directa, la simulación antes de la producción y la exportación, importación y el duplicado de sistemas fuzzy para mantener la información de un historial de modificaciones probadas.
+
+\subsubsection{Arquitectura de Software para Sistemas IoT Distribuidos}
+
+En el diseño de software para sistemas IoT como en Hydroespinaca se debe realizar una selección consciente, ya que la arquitectura determina la facilidad de agregar nuevos módulos, permite la tolerancia ante fallos de un servicio individual y sobre todo influye en la velocidad en que un equipo pueda desarrollar funcionalidades extendidas sin romper procesos que están operativos. En esta sección se exponen los principios que guían la organización interna de cada microservicio hasta los patrones que gobiernan como los servicios  se comunican entre si y con el usuario final.  
+
+\paragraph{Arquitectura de Microservicios}
+
+Una arquitectura de microservicios es un estilo de diseño para las aplicaciones, en esta arquitectura se desarrollan conjuntos de servicios pequeños, que sean más independientes y que se desplieguen de forma autónoma, cada microservicio termina encargado de un dominio funcional delimitado y que es capaz de comunicarse con los demás servicios a través de interfaces meticulosamente definidas (Normalmente APIs REST o mensajes asíncronos). Es contrario a la arquitectura monolítica tradicional, donde se ponía toda la aplicación en un único proceso, eso complicaba la escalabilidad de un componente porque un fallo posibilita el colapso en todo el sistema.  
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/marco_teorico/microservice_architecture.png}
+	\caption{Representación gráfica de la arquitectura de microservicios aplicada en IoT}
+	\label{fig:microservice_architecture}
+\end{figure}
+
+Este estilo de diseño cuenta con unos principios que lo hacen indistinguible, el primero es su responsabilidad única al modelar un dominio específico y no interferir en la lógica ni en los datos de otro microservicio, además al tener independencia de despliegue se puede actualizar, escalar o reiniciar el servicio sin afectar al sistema restante, en adición a esto, en cada servicio se gestiona su propio almacenamiento, lo que permita el desacople de un esquema de datos específico, lo que hace flexible la elección de base de datos y moldeable a los modelos de datos y su manejo según la necesidad. Anexo a estos beneficios la comunicación por interfaces explícitas hacen que los servicios no se invoquen directamente en código sino que lo hagan por protocolos establecidos de red como HTTP/REST, MQTT, colas de mensajes, entre otros. Por último, se garantiza que el sistema no colapse en general cuando solo un microservicio falla, permitiendo la manipulación y examinación en busca de errores en partes específicas sin que todo el sistema esté frenado \parencite{Pallewatta2023, richardson_microservices_pattern}. 
+
+\subparagraph{Microservicios en sistemas IoT}
+
+En sistemas IoT, los microservicios son realmente útiles al permitir que diversas funcionalidades (lectura de sensores, control de actuadores, interacción conversacional, análisis de rentabilidad, etc.) coexistan en la misma plataforma sin interferir entre si. Según investigaciones adoptar el diseño de microservicios permite una integración más rápida de nuevos servicios y dispositivos al poderse modelar como una parte independiente con su propio ciclo de vida. En Hydroespinaca versión dos se construye el software bajo esa premisa generando los siguientes microservicios:
+
+\begin{table}[htbp]
+	\centering
+	\caption{Descomposición de servicios del ecosistema HydroEspinaca y sus dominios funcionales.}
+	\label{tab:servicios_sistema}
+	\begin{tabular}{@{}ll@{}}
+		\toprule
+		\textbf{Servicio} & \textbf{Dominio Funcional} \\ \midrule
+		sensor-service & Recepción y almacenamiento de lecturas de sensores vía MQTT. \\
+		actuator-service & Registro de activaciones y comandos hacia actuadores. \\
+		fuzzy-service & Motor de inferencia difusa y gestión de sistemas configurables. \\
+		notification-service & Envío multicanal de alertas y resúmenes programados con Quartz. \\
+		weather-service & Consulta de OpenWeatherMap y evaluación de umbrales meteorológicos. \\
+		chatbot-service & Asistente conversacional RAG con MongoDB Vector Search y Gemini. \\
+		bi-service & Cálculo de indicadores de rentabilidad y gestión de producciones. \\
+		auth-service & Autenticación, roles y permisos del sistema. \\
+		BFF & Backend for Frontend — punto de entrada único para clientes web y móvil. \\ \bottomrule
+	\end{tabular}
+\end{table}
+
+\paragraph{Clean Architecture: Separación de Capas}
+
+Cuando una aplicación empieza a expandirse se genera un riesgo de acoplamiento entre lógica del negocio y los detalles técnicos como el framework usado, la base de datos o el proveedor de correo aumenta. Como consecuencia cuando se necesita realizar un cambio en la base de datos (o otra herramienta) el desarrollador se puede ver obligado a modificar las reglas de negocio, otro caso también es con las pruebas unitarias donde puede requerir levantamiento de bases de datos para ejecutarse, lo cual es incorrecto. Para solucionar esta mala práctica nació Clean Architecture formulada por Robert C. Martin  en 2012 que esta consolidada en su libro \citetitle{martin2017cleanarchitecture}, el propuso una solución basada en la regla de dependencia diciendo que el código solo puede apuntar hacia adentro, entre más central la capa, más abstracta y más estable debe ser.
+
+La representación gráfica de Clean Architecture es hecha con círculos concéntricos, donde el círculo más interno representa reglas de negocio puras y la capa más externa los detalles técnicos que son propensos al cambio.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/marco_teorico/clean_architecture.png}
+	\caption{Representación gráfica de la arquitectura limpia.}
+	\label{fig:cleam_architecture}
+\end{figure}
+
+\subparagraph{Capa 1, Dominio:}
+
+Esta capa es el núcleo del sistema. Aquí se contienen las entidades del negocio y las interfaces que definen cómo el resto del sistema se comunica con el dominio. Esta capa no debe depender de ninguna tecnología: no tiene en cuenta qué framework, base de datos o que protocolo use el resto del sistema. Por ejemplo, en Hydroespinaca se tiene en la capa de dominio del servicio fuzzy entidades como FuzzySistem que ayudan a estructurar la información de un sistema difuso y también existen interfaces como IFuzzySystemRepository que define las operaciones de persistencia que deben existir pero sin especificar como se implementan.
+
+\subparagraph{Capa 2, Aplicación:} 
+
+Esta capa contiene los casos de uso del sistema, estos responden directamente a la lógica de la aplicación con la que se orquesta el flujo de datos entre las entidades de la capa de dominio y las capas externas. Por ejemplo, en Hydroespinaca se maneja CQRS para la capa de aplicación manteniendo la organización de la capa de dominio en los comandos y consultas requeridos, uno de esos es CreateFuzzySystemCommand (con su respectivo ``Handler``) que definen la estructura de datos recibidos por la capa externa y el flujo que esta va a seguir en las funciones de otras capas. En este caso se valida que no exista duplicación, después se construye la entidad, se llama al repositorio para persistirla, se pide la vectorización al servicio de chatbot y se devuelve la confirmación del proceso realizado.
+Se aclara que esa capa no depende ni de base de datos ni de frameworks, solo trabaja con interfaces el flujo de las operaciones.
+
+\subparagraph{Capa 3, Infraestructura:}
+
+También conocida como Interface Adapters, En esta capa se contienen las implementaciones concretas de las interfaces que fueron definidas en el dominio; Por ejemplo, Hydroespinaca en la capa de infraestructura del servicio fuzzy existe una clase repositorio de MongoDB que implementa la interfaz IFuzzySystemRepository del dominio. así mismo en otros servicios permite el cliente HTTP para consulta de APIs de meteorología o IA, el productor MQTT que envía comandos a los actuadores, entre otros. Garantiza flexibilidad porque si en un futuro se decide migrar la base de datos solo debe ser cambiada esta capa, manteniendo el dominio y la aplicación igual.
+
+\subparagraph{Capa 4, Presentación:}
+
+Es la capa de los frameworks y drivers, la capa más externa y más volátil. Contiene los controladores REST (como FastAPI, Springboot, etc.), la configuración de inyección de dependencias y la inicialización del servidor. Es la única capa que conoce un framework web y es la modificada cuando se necesita un cambio en la interfaz de comunicación con el exterior \parencite{martin2024clean}. 
+
+\subparagraph{Inversión de dependencias:}
+
+Este principio se refiere a que los módulos de alto nivel como la capa de dominio o de presentación no dependen de módulos de bajo nivel (capa de infraestructura) ya que ambos dependen solo de abstracciones (interfaces), esta abstracción se logra gracias a la inyección de dependencias; Un caso de uso recibe en su constructor una instancia del repositorio como la interfaz y el framework de la capa de presentación se encarga de inyectar la implementación concreta en tiempo de ejecución. Este patrón nace inicialmente de la arquitectura hexagonal conocida como puertos y adaptadores con el fin de garantizar completo aislamiento en pruebas \parencite{ride2015di,cockburn2005hexagonal}.
+
+\paragraph{Patrón CQRS en la capa de aplicación}
+
+CQRS por sus siglas, significa Command Query Responsibility Segregation, básicamente es un patrón de arquitectura que separa operaciones de escritura (comandos), de las operaciones de lectura (peticiones) en modelos distintos. Se introdujo la práctica de esta arquitectura gracias a Greg Young derivado de los trabajos que hizo Bertrand Meyer sobre el principio CQS (Command-Query Separation) convirtiéndose rápidamente en una referencia obligada sobre el diseño de sistemas distribuidos y microservicios modernos \parencite{fowler2011cqrs}. 
+
+Este concepto aunque mantiene la simpleza es poderoso, Un comando (Command) constituye la intención de cambiar el estado del sistema creando, registrando, actualizando, entre otros. El comando no retorna datos, solo confirmación del éxito o el error en la operación; Normalmente tiene un nombre imperativo y se procesa por un manejador específico (CommandHandler). Con respecto al Query, es una solicitud de información que no modifica el estado, puede ser obtener lecturas, usuarios, listar sistemas disponibles, hacer cálculos, entre otros; Al igual que un comando, el query también se procesa por un manejador específico (QueryHandler). En CQRS el comando (Command) o la petición (Query) solo aclaran la estructura que se debe recibir y la que se va a retornar, pero el flujo que procesa y valida la operación es el manejador (Handler) \parencite{microsoft2025cqrs}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/marco_teorico/CQRS.jpg}
+	\caption{Flujo de CQRS en procesos relacionados en Hydroespinaca.}
+	\label{fig:cqrs}
+\end{figure}
+
+En Hydroespinaca, el manejo de lecturas frente a las escrituras es asimétrica, si se tuviera un CRUD tradicional habría competencia por los mismo recursos en procesos como la escritura de lecturas en base de datos y la consulta de esas lecturas por el dashboard en diferentes dispositivos web. CQRS ayuda a optimizar cada lado manteniendolos independientes, el lado de la escritura se puede enfocar en consistencia y validación mientras que la lectura puede usar proyecciones que estén desnormalizadas, cachés o agregaciones precomputadas.  Adicionalmente, CQRS simplifica el mantenimiento del código por que se necesita solo cambiar un manejador cuando se quiera modificar un proceso. 
+
+\subparagraph{CQRS y Clean Architecture:}
+En Hydroespinaca, CQRS se emplea en la organización de la capa de aplicación directamente dentro de Clean Architecture, donde cada caso de uso es un comando o una consulta. Esto produce una estructura de carpetas predecible y coherente en todos los microservicios, convención que permite una rápida orientación de cualquier desarrollador en todos los microservicios del sistema.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/marco_teorico/cqrs_en_capa_application_con_clean_architecture.jpg}
+	\caption{Organización de carpetas en Hydroespinaca aplicando CQRS en la capa de aplicación de un microservicio con Clean Architecture}
+	\label{fig:cqrs_clean_architecture}
+\end{figure}
+
+
+\paragraph{Patrón Backend for Frontend (BFF)}
+
+Cuando un sistema cuenta con múltiples tipos de clientes (dashboard web, aplicación móvil, chatbot) los requisitos de cada uno son distintos, mientras que en web se necesitan gráficas más completas o datos históricos extensos en móvil se pueden necesitar datos más compactos que minimicen el consumo de datos y batería. Cuando esto pasa si todos los clientes consumen directamente los microservicios cada uno tendría que hacer múltiples llamadas y organizar los datos por su cuenta, lo que generaría un aumento en la complejidad del frontend y en la latencia.
+
+Aquí el patrón BFF resuelve el problema introduciendo una capa intermedia que actuá de manera personalizada para cada cliente. en lugar de solo exponer los microservicios directamente, el BFF agrega y transforma las respuestas de múltiples servicios en una sola respuesta adaptada a lo que un cliente necesite.  Este patrón documentado por Sam Newman cumple tres roles, el primero es la agregación de datos al hacer llamadas paralelas a varios endpoints y ensamblar la información en un solo JSON de respuesta. Segundo, compacta datos si se maneja diferente dependiendo la web o móvil. Tercero, funciona como punto centralizado de autenticación validando los tokens JWT en cada solicitud entrante antes de ser enrutada a los microservicios internos, de esta forma no se implementa lógica de autenticación individualmente y no se permite el paso a información interna que puede ser sensible sin antes una correcta validación \parencite{newman2021buildingmicroservices, newman2015bff}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{./src/img/marco_teorico/bff.png}
+	\caption{Ilustración explicativa sobre el patrón BFF}
+	\label{fig:bff_explanation}
+\end{figure}
+
+
+\paragraph{Protocolo MQTT para Comunicación IoT}
+
+Fundamentando teóricamente, MQTT (Message Queuing Telemetry Transport) es un protocolo de mensajería liviano que esta basado en publicar/suscribir, está diseñado para entornos con recursos limitados, donde hay un ancho de banda con baja capacidad y conexiones inestables, condiciones que se pueden presentar con frecuencia en IoT de ambientes agrícolas. Este protocolo es diferente a otros porque los publicadores y suscriptores están completamente desacoplados, si un dispositivo publica un mensaje en un canal temático no sabe quién lo recibirá y los suscriptores reciben todos los mensajes automáticamente a los canales temáticos donde están suscritos. esta operación es mediada por un broker central. 
+Un canal temático tiene una estructura jerárquica separada por barras, por ejemplo ``invernadero/sensores/temperatura``, de esta forma se facilita la suscripción de diferentes servicios a diferentes niveles, puede que alguno se suscriba a ``invernadero/\#`` para toda la información del invernadero mientras que otro puede suscribirse a ``invernadero/sensores/+`` para recibir la información de todos los sensores \parencite{uaeh2025mqtt,justprotocols_mqtt}.
+
+En complemento, MQTT controla la garantía de entrega de cada mensaje con tres niveles de calidad de servicio (QoS): 
+
+\begin{table}[htbp]
+	\centering
+	\caption{Niveles de Calidad de Servicio (QoS) en el protocolo MQTT aplicados a HydroEspinaca.}
+	\label{tab:qos_mqtt}
+	\begin{tabular}{@{}llp{5cm}p{5cm}@{}}
+		\toprule
+		\textbf{Nivel} & \textbf{Nombre} & \textbf{Garantía} & \textbf{Uso} \\ \midrule
+		QoS 0 & At most once & El mensaje se entrega a lo sumo una vez, sin confirmación. Puede perderse. & Lecturas periódicas de sensores. \\ \addlinespace
+		QoS 1 & At least once & El mensaje se entrega al menos una vez; pueden llegar duplicados. & Comandos de activación de actuadores. \\ \addlinespace
+		QoS 2 & Exactly once & Entrega garantizada exactamente una vez, sin duplicados. Mayor overhead. & Comandos críticos donde un duplicado causaría un comportamiento incorrecto. \\ \bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/marco_teorico/qos_mqtt.png}
+	\caption{Representación de QoS en MQTT, ilustración traducida. \parencite{justprotocols_mqtt}}
+	\label{fig:mqtt_qos}
+\end{figure}
+
+En Hydroespinaca, MQTT es un canal de comunicación entre el hardware del invernadero y los microservicios de la plataforma, el servicio de sensores se suscribe para recibir lecturas y persistirlas en la base de datos, el servicio de actuadores publica comandos cuando el servicio fuzzy toma una decisión de control. Con esta separación de responsabilidades se garantiza que el motor difuso no necesite saber sobre el hardware y así no generar acoplamiento directo entre la lógica de control y la implementación física.
+
+\paragraph{Metodología Ágil Kanban en el Desarrollo}
+
+En relación a las metodologías de trabajo en Hydroespinaca se eligió Kanban, una metodología para gestionar el trabajo que esta adaptada para el desarrollo de software por David J. Anderson y que es derivada del sistema de producción utilizado por Toyota, en su obra \citetitle{anderson2010kanban} explica que el principio central es la visualización del trabajo, que todas las tareas en estado pendiente, en progreso y completadas se puedan representar en un tablero organizado por columnas, ayudando al equipo de desarrollo en la identificación de cuellos de botella y en la gestión de carga de trabajo en una forma más continua y adaptable.
+
+Tiene una diferencia marcada con respecto de otras metodologías interactivas tipo Scrum, Kanban no impone ciclos temporales fijos ni roles específicos, sino que habilita el trabajo continuo, si una tarea es completada entonces otra tarea en la columna de pendientes avanza automáticamente. Esto convierte a Kanban en la metodología más adecuada para proyectos de investigación aplicada como Hydroespinaca donde los requisitos evolucionan a medida que secciones como el RAG, el módulo meteorológico o el sistema difuso revela nuevas necesidad que no estaban anticipadas.
+
+Para mejorar la gestión en el proyecto de Hydroespinaca se utiliza Trello como herramienta para el tablero Kanban, esta herramienta maneja tarjetas y listas que presentan de forma visual el estado de cada tarea de desarrollo, esto brinda la capacidad de gestionar cada funcionalidad como una tarea independiente ayudando en el avance en paralelo de múltiples sin bloqueos entre ellas.
+
+\subsubsection{Almacenamiento, Vectorización y Generación Aumentada}
+
+Esta sección busca explicar las capas del sistema que van más allá del simple almacenamiento y que tienen relación con el desarrollo del asistente conversacional con contexto aumentado.
+
+\paragraph{MongoDB} 
+
+MongoDB es una base de datos que se orienta a los documentos, que pertenece a la familia de bases de datos NoSQL (Not Only SQL) que habilita el almacenamiento de datos en documentos BSON (Binary JSON), objetos que son jerárquicos y autodescriptivos en los que puede haber campos anidados, arreglos y subdocumentos sin un esquema predefinido. Mongo para IoT es valioso por su flexibilidad en el esquema, donde una estructura de datos puede variar dependiendo el tipo de sensor, la versión del firmware o por algún modulo en la plataforma. 
+
+La arquitectura que MongoDB maneja se organiza en tres niveles, primero la base de datos donde se agrupan las colecciones que están relacionadas; segundo, la Colección que es similar a una tabla relacional pero sin una estructura fija; y tercero, el documento, la unidad mínima de almacenamiento. Cada documento almacenado requiere de un identificador normalmente nombrado en mongo como ``\_id`` que actúa como la clave única del objeto, este campo suele ser de tipo ObjectId (una secuencia hexadecimal única basada en UUID) si no se especifica un tipo diferente. Lo interesante es que en una misma colección puede haber documentos con estructuras diferentes sin penalización \parencite{Nasar2025Holistic,mongodb}.
+
+Al compararse con bases de datos relacionales clásicas como MySQL o PostgreSQL, MongoDB tiene una mejor escalabilidad horizontal de forma nativa mediante la distribución automática de datos en múltiples nodos (sharding)  y la replicación integrada que garantiza alta disponibilidad \parencite{11014943}. Esto le da a Hydroespinaca una capacidad de escala a futuro sin cambiar el motor de persistencia.  Además, la decisión sobre manejar MongoDB como única plataforma para el almacenamiento de todos los microservicios ayuda a simplificar la infraestructura operativa, eliminando la necesidad de gestionar múltiples motores de bases de datos y habilitando la posibilidad de análisis cruzados entre colecciones de distintos dominios mediante la herramienta ``pipeline de agregación`` dispuesta por MongoDB.
+
+Algunas de las herramientas más útiles que MongoDB facilita son:
+
+\subparagraph{Colecciones de Series Temporales:} 
+En la versión 5 se introdujeron las colecciones de series temporales (\citetitle{mongodb_timeseries,mongodb_iot_model}) como un tipo especial de colección que internamente usa el patrón bucket, lo que hace es agrupar automáticamente múltiples lecturas del mismo origen dentro de intervalos de tiempo en un único documento comprimido (bucket), reduciendo notablemente el espacio gastado en disco y aumentando la velocidad en consultas. Esto es clave para el manejo de sensores al ayudar a gestionar las miles de lecturas por día que se pueden generar en configuraciones de baja latencia. Con respecto a su creación, se deben colocar tres parámetros clave en la inicialización de la colección:
+
+\begin{itemize}
+	\item \textbf{timeField}: El campo del documento que contiene el timestamp de medición.
+	\item \textbf{metaField}: campo que identifica la fuente del dato que se va a usar como agrupador principal para el bucket. Todos los documentos que cuenten con ese valor en metaField pertenecerán a al misma serie.
+	\item \textbf{granularity}: Es la frecuencia esperada de las lecturas, usada por MongoDB para optimizar el tamaño de los buckets.
+\end{itemize}
+
+Este método de compresión según los estudios de rendimiento que MongoDB reporta en su documentación presenta reducciones de almacenamiento frente a la inserción de documento a documento en colecciones convencionales y mejoras en la velocidad de consultas. 
+
+\subparagraph{Consultas de Agregación Temporal:}  
+Las TSC integradas nativamente en Mongo con el motor de procesamientos de datos interno permiten operaciones como ``\$group`` por ventanas temporales, cálculo de promedios móviles, detección de valores fuera de rango, proyecciones de tendencias, entre otros. Todo esto dentro del motor de base de datos sin tener que extraer primero los datos a una capa de aplicación. Esta funcionalidad se usa en varias partes de Hydroespinaca alimentando gráficos o ayudando en el promedio de horarios para cálculos \parencite{mongodb_aggregation}.
+
+\paragraph{Representaciones Vectoriales, Embeddings}
+
+Cuando se aborda la necesidad de razonar sobre el significado de una pregunta para relacionarla con documentos del sistema cuya información resulta ser relevante a la hora de arrojar una respuesta se necesita una forma de representar el lenguaje como estructuras matemáticas sobre las que se pueda calcular similitud. Aquí es donde el embedding ayuda sustancialmente, este proceso transforma el texto, las palabras, las frases o incluso párrafos completos en vectores numéricos de una dimensión fija y que se ubican en un espacio vectorial, donde la distancia geométrica entre los vectores esta directamente asociada a la similitud semántica entre los textos convertidos \parencite{mikolov2013distributed}.
+
+En este proceso los textos con significados similares van a estar cerca en el espacio vectorial mientras que los textos con ideas contrarias estarán lejos. para ilustrar este proceso se referencia al ejemplo que Word2Vec usa \parencite{mikolov2013efficient}:
+
+\begin{equation}
+	\vec{rey} - \vec{hombre} + \vec{mujer} \approx \vec{reina}
+\end{equation}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{./src/img/marco_teorico/similitud_reina_rey.png}
+	\caption{Gráfico que muestra las relaciones entre palabras Rey y Reina \parencite{mikolov2013linguistic}.}
+	\label{fig:embedding_queen_king}
+\end{figure}
+
+Estas relaciones se logran gracias a que el modelo de embedding se entrena con enormes cantidades de texto para aprender relaciones semánticas, lo que le permite capturar patrones de co-ocurrencia que reflejan el significado. A través de la historia han existido diferentes que cada vez son mejores en contexto \parencite{scirp2023embeddings}: 
+
+\begin{table}[H]
+	\centering
+	\caption{Evolución histórica de los modelos de representación de texto.}
+	\label{tab:evolucion_embeddings}
+	\begin{tabularx}{\textwidth}{@{}l l X@{}}
+		\toprule
+		\textbf{Generación} & \textbf{Modelo representativo} & \textbf{Característica clave} \\ \midrule
+		Conteo estadístico & TF-IDF, BM25 & Basado en frecuencia de términos; ignora el orden y el contexto. \\ \addlinespace
+		Redes neuronales estáticas & Word2Vec (2013), GloVe (2014) & Cada palabra tiene un único vector fijo sin importar el contexto. \\ \addlinespace
+		Modelos contextuales & ELMo (2018), BERT (2018) & El vector de una palabra cambia según su contexto dentro de la oración. \\ \addlinespace
+		Modelos de oraciones & Sentence-BERT, E5, BGE & Vectores de oraciones completas optimizados para similitud semántica. \\ \addlinespace
+		Modelos multimodales & Gemini (text-embedding-004) & Comprensión profunda del lenguaje con hasta 3072 dimensiones. \\ \bottomrule
+	\end{tabularx}
+\end{table}
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/marco_teorico/modelos_embedding_timeline.png}
+	\caption{Linea de tiempo sobre modelos de embedding \parencite{scirp2023embeddings}.}
+	\label{fig:embedding_models_timeline}
+\end{figure}
+
+En Hydroespinaca se escogió el modelo de gemini embedding trabajando con una dimensionalidad de 768 se encuentra un balance  por su gran calidad semántica y eficiencia de almacenamiento y de búsqueda vectorial.
+
+\subparagraph*{Embeddings como vectores en $R^d$}
+
+Formalmente, un modelo de embedding se define como una función \parencite{scirp2023embeddings}:
+\begin{equation}
+	f: \mathcal{T} \rightarrow R^d
+\end{equation}
+
+Donde:
+\begin{itemize}
+	\item $\mathcal{T}$ representa el espacio de todos los textos posibles (corpus).
+	\item $d$ es la dimensionalidad del espacio vectorial ($d =768$ en el ecosistema \textbf{HydroEspinaca}).
+\end{itemize}
+
+Bajo esta definición, cada texto de entrada ya sea una consulta del usuario, un fragmento (\textit{chunk}) del manual de cultivo o información de un sistema difuso se mapea a un punto único en este espacio $d$-dimensional.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/marco_teorico/similitud_varias_dimensiones.png}
+	\caption{Similitud de palabras en un entorno de varias dimensiones \parencite{scirp2023embeddings}.}
+	\label{fig:similitud_3d}
+\end{figure}
+
+\paragraph{Similitud Coseno: Métrica de Búsqueda Semántica}
+
+Como ya ha sido comentado, un embedding representa un texto como vector, pero se necesita una forma para medir que tan parecidos son dos textos; Aquí la métrica más utilizada en búsqueda semántica es la \textbf{similitud coseno} que mide el coseno del ángulo entre dos vectores en vez de hacer el cálculo con su distancia euclidiana \parencite{manning2008introductionIR}:
+
+\begin{equation}
+	sim(\mathbf{u}, \mathbf{v}) = \cos(\theta) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\| \|\mathbf{v}\|} = \frac{\sum_{i=1}^{n} u_i v_i}{\sqrt{\sum_{i=1}^{n} u_i^2} \sqrt{\sum_{i=1}^{n} v_i^2}}
+\end{equation}
+
+Esta ecuación da un resultado en el rango $[-1,1]$, entre más cercano sea el valor a 1  se indica que los vectores apuntan en la misma dirección, es decir, que son idénticos en semántica, contrariamente, -1  o un valor cercano representa significados opuestos y 0 indica que no hay relación entre los textos (ortogonalidad). Normalmente cuando se hacen búsquedas semánticas con embeddings se obtienen valores típicos en el rango de 0,7 a 0,95.
+
+Aunque la distancia euclidiana también es usada para calcular similitud, se prefiere usar similitud coseno porque al llegar a dimensiones muy grandes (cientos), las distancias euclidianas tienen a ser similares entre todos los puntos, lo que reduce la discriminación de la métrica; En cambio como la similitud coseno normaliza los vectores por magnitud evita este efecto y compara únicamente la dirección. Conectado a esto, en la práctica gemini-embedding-001 normaliza a magnitud unitaria los vectores, mostrando la similitud coseno equivalente al producto punto:
+
+\begin{equation}
+	sim(\hat{\mathbf{u}}, \hat{\mathbf{v}}) = \hat{\mathbf{u}} \cdot \hat{\mathbf{v}}
+\end{equation} 
+
+Esto ayuda especialmente a los motores de búsqueda vectorial a usar operaciones de álgebra lineal que están optimizadas para calcular similitudes en grandes conjuntos de vectores con una duración de milisegundos.
+
+\paragraph{MongoDB Atlas Vector Search y el Algoritmo HNSW}
+
+En las búsquedas semánticas cuando se necesita encontrar según un vector de consulta $q$ (pregunta) a los vectores $k$ más cercanos en un conjunto vectorial se le conoce como algoritmo de los vecinos más cercanos (k-Nearest Neighbors) o k-NN. El dilema sucede cuando hay conjuntos con millones de vectores en dimensiones muy grandes (como las 768 que se usan en Hydroespinaca con google-embeddings-001) porque la búsqueda requeriría calcular la similitud entre el vector de la pregunta $q$ y todos los vectores de información $k$ en el conjunto, esto tiene un costo $ O(n * d)$, donde $n$  es la cantidad de documentos  (millones) y $d$ la cantidad de dimensiones; Con cálculos tan extenuantes el tiempo sería demasiado, es por ese motivo que la solución real es usar un algoritmo similar al de los vecinos aproximados más cercanos (Approximate Nearest Neighbors) o ANN, donde se sacrifica una porción de exactitud a cambio de reducir varios órdenes de magnitud el tiempo de respuesta \parencite{mongodb2024vectorsearch_rag}. 
+
+En la versión cloud de mongoDB conocida como MongoDB Atlas recientemente fue implementada una herramienta llamada \textbf{Vector Search} que implementa el algoritmo \textbf{HNSW} (Hierarchical Navigable Small World), un estándar actual para la búsqueda vectorial a escala que fue publicado por \citeauthor{malkov2020hnsw} en 2018. Este algoritmo recrea una estructura de datos en forma de grafo de varios niveles (generalmente tres o más capas). En la primera capa se tienen pocos nodos que representan el conjunto de vectores completo (porque busca ser abstracta), estos se conectan entre si por largas aristas que ayudan al veloz desplazamiento en el espacio vectorial. Una vez en las capas intermedias se empieza a ver progresivamente más nodos con conexiones más cortas Hasta llegar a la capa inferior que tiene todos los vectores del conjunto conectados por sus verdaderos vecinos más cercanos locales \parencite{mongodb2024hnsw_scaling}.
+
+Esta búsqueda se realiza en dos fases, primero se desciende por cada capa desde la superior hasta la inferior con el objetivo de aproximarse al espacio donde vive el vector de consulta, una vez ahí se realiza una segunda búsqueda, esta vez local en la capa inferior para encontrar esos $k$  vecinos más próximos que son el objetivo. Con esta estrategia se logra búsquedas $O(\log n)$  con una precisión superior al 95\% \parencite{ijraset2025mongodbvectorsearch}. 
+
+ \begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{./src/img/marco_teorico/hnsw_algorithm.png}
+	\caption{Ilustración en la algoritmo HNSW, la búsqueda empieza en el nodo rojo y sigue las lineas rojas hasta llegar al nodo verde (objetivo) \parencite{malkov2020hnsw}.}
+	\label{fig:hnsw_algorithm}
+\end{figure}
+
+Adentrándose en la creación de este índice vectorial para Hydroespinaca se crea una colección específica (realizada por el servicio de chatbot) donde se almacenan esos chuncks embebidos de conocimiento. 
+
+Este índice articula al servicio de chat para recuperar los $k$ chunks más relevantes según la pregunta hecha por el usuario con respuestas rápidas cercanas a los cien milisegundos.
+
+\paragraph{Pipeline RAG: Arquitectura y Fases}
+
+Para favorecer a un usuario con una funcionalidad de conversación asistida integrado en el sistema es necesario hacer uso de Modelos de Lenguaje de Gran Escala (LLMs) tal como Gemini, Chatgpt, Cloude, Llama, entre otros muchos. El problema con esto es que existen ciertas limitaciones para aplicaciones técnicas especializadas; El primero de ellos se debe a que el modelo tiene conocimiento estático con el que fue entrenado, ese conocimiento va hasta una fecha determinada, esto ocasiona que se generen respuestas plausibles pero incorrectas (alucinaciones) cuando son temas específicos sobre datos actuales o privados, como en el caso de Hydroespinaca con las lecturas de sensores o con la información de los sistemas difusos. 
+
+En representación de una mejora, RAG (Retrieval-Augmented Generation), introducido por Lewis et al. en su investigación nombrada \citetitle{Lewis2020RAG} (2020)  resolvió estos problemas conectando el modelo LLM con una base de conocimiento que estuviera actualizado, antes de generar la respuesta hizo que el sistema recuperara los fragmentos de conocimiento más relevantes y se los proporcionó al modelo como contexto.
+
+A continuación se describe con fases y pasos lo que sería una correcta implementación de esta solución: 
+
+\subparagraph{Fase 1, Ingesta de documentos:}
+
+En esta fase no se ha conectado todavía con el modelo LLM sino que se prepara el conocimiento para la búsqueda semántica:  
+
+\begin{itemize}
+	\item \textbf{Paso 1, Ingesta de documentos:} se recopilan todos los documentos que tengan información relevante, hablando de Hydroespinaca como ejemplo, manuales sobre el cultivo hidropónico, documentación técnica de sensores y actuadores, guías de configuración en el sistema difuso, informes de producciones anteriores, resúmenes de estado, etc.
+	
+	\item \textbf{Paso 2, Segmentación (Chunking):} Los documentos se dividen en fragmentos más pequeños,  que tengan un tamaño manejable para los modelos de embedding. este paso de diseño es crucial para el funcionamiento del chatbot, ya que chunks muy pequeños pierden contexto pero chunks demasiado grandes diluyen el contenido relevante.
+	
+	\item  \textbf{Paso 3, Generación de embeddings:} cada chunk resultante se transforma en un vector de $d$ dimensiones según el modelo, para Hydroespinaca de 768 dimensiones con gemini-embedding-001.
+	
+	\item \textbf{Pasa 4, Almacenamiento Vectorial:} cada chunk se almacena en la base de datos como un documento con la información original (el texto), su embedding vectorial, y metadatos para filtrar durante la recuperación de ser necesario (tipo de documento, fecha). Este proceso puede cambiar dependiendo la herramienta de base de datos utilizada y como maneje la búsqueda vectorial.
+\end{itemize}
+ 
+ \subparagraph{Fase 2, Consulta y generación:}
+ 
+ En esta fase se realiza la consulta, por lo tanto está operación se vuelve a repetir en tiempo real cada vez que un usuario interactúa con el asistente:
+ 
+ \begin{itemize}
+ 	\item  \textbf{Paso 1, Embedding de la Consulta:} a la pregunta del usuario se le realiza mediante el proceso estipulado para esto en el microservicio una transformación en un vector de $d$ dimensiones (786 en Hydroespinaca) usando el mismo modelo con el que se indexan los datos para asegurar que los vectores resultantes de ambas fases vivan en el mismo espacio semántico.
+ 	
+ 	\item \textbf{Paso 2, Recuperación vectorial (Retrieve):} En el caso de MongoDB Atlas Vector Search se ejecuta una búsqueda HNSW con el propósito de encontrar los $k$ chunks con mayor similitud coseno en comparación con el vector pregunta.
+ 	
+ 	\item \textbf{Construcción del prompt aumentado (Augment):} los $k$ chunks recuperados se insertan en el prompt del LLM como contexto explícito, junto con las instrucciones del sistema (Estáticas en código para garantizar el mismo comportamiento en cada sesión) y la pregunta del usuario.
+ 	
+ 	\item \textbf{Generación:} el LLM recibe el prompt aumentado y genera una respuesta fundamentada en el contexto y no en solo su conocimiento estático. 
+ \end{itemize}
+ 
+ \begin{figure}[H]
+ 	\centering
+ 	\includegraphics[width=0.5\textwidth]{./src/img/marco_teorico/rag-flowchart.png}
+ 	\caption{Flujo descriptivo de un rag conectado a la base de datos mongoDB \parencite{mongodb2024vectorsearch_rag}.}
+ 	\label{fig:rag_flowchart}
+ \end{figure}
+ 
+ Gracias a la información anterior se logró entender el porque el uso de RAG supera al LLM sin contexto para Hydroespinaca:
+ 
+ \begin{table}[H]
+ 	\centering
+ 	\caption{Comparativa entre modelos de lenguaje (LLM) tradicionales y la arquitectura RAG de HydroEspinaca.}
+ 	\label{tab:comparativa_rag}
+ 	\begin{tabularx}{\textwidth}{@{}l p{4cm} X@{}}
+ 		\toprule
+ 		\textbf{Dimensión} & \textbf{LLM sin RAG} & \textbf{LLM + RAG (HydroEspinaca)} \\ \midrule
+ 		Estado del invernadero & Ninguno --- solo conocimiento de entrenamiento. & Recupera lecturas recientes, producciones y configuraciones actuales. \\ \addlinespace
+ 		Conocimiento técnico & Genérico --- hidroponía general, no este sistema específico. & Indexado desde manuales técnicos y documentación propia del proyecto. \\ \addlinespace
+ 		Trazabilidad & Imposible verificar la fuente de cada afirmación. & Cada respuesta puede rastrearse directamente al \textit{chunk} fuente. \\ \addlinespace
+ 		Riesgo de alucinación & Alto en datos específicos y numéricos del sistema. & Significativamente reducido al anclar la respuesta al contexto recuperado. \\ \addlinespace
+ 		Actualización & Requiere reentrenamiento (\textit{Fine-tuning}) costoso. & Basta con agregar nuevos documentos a la colección vectorial. \\ \bottomrule
+ 	\end{tabularx}
+ \end{table}
+ 
+ \paragraph{Motores de Almacenamiento vectorial}
+ 
+ Si bien se escoge a MongoAtlas Vector Search por la facilidad de implementación en el caso de Hydroespinaca ya que sus datos se encuentran en la misma plataforma, también existen otros motores de almacenamiento vectorial que después de realizar una lectura de sus capacidades son comparadas mediante la siguiente tabla \parencite{Learnbay2026RAG,11380714} :
+ 
+ \begin{table}[H]
+ 	\centering
+ 	\caption{Comparativa de motores de búsqueda vectorial para la arquitectura RAG.}
+ 	\label{tab:motores_vectoriales}
+ 	\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+ 		\toprule
+ 		\textbf{Motor} & \textbf{Tipo} & \textbf{Integración} & \textbf{Caso de uso ideal} \\ \midrule
+ 		\textbf{MongoDB Atlas} & Integrado & Nativa & Apps con datos operacionales y vectoriales unificados. \\ \addlinespace
+ 		FAISS & Librería & Sincronización ext. & Prototipos y experimentación \textit{offline}. \\ \addlinespace
+ 		Pinecone & SaaS & API externa & Apps sin BD previa que escalan a millones de vectores. \\ \addlinespace
+ 		Chroma & Embebida & Sincronización ext. & Desarrollo local y pruebas de concepto rápidas. \\ \addlinespace
+ 		Weaviate & Standalone & API externa & Sistemas con foco exclusivo en búsqueda semántica. \\ \bottomrule
+ 	\end{tabularx}
+ \end{table}
+
+\subsubsection{Modelos de Lenguaje de Gran Escala (LLMs)}
+
+Esta sección pretende explicar de donde nacen los modelos de lenguaje a gran escala y comprender porque tienen la aptitud en ser asistentes conversacionales, a través del los textos se habla sobre la arquitectura interna con la cual funcionan, los benchmarks estandarizados con los que se evalúa su capacidad y el por qué sobre la elección del modelo Gemini 3.0 - 3.1 Flash como el mejor para Hydroespianca.
+
+\paragraph{Evolución de los Modelos de Lenguaje}
+
+En su concepción básica una red neuronal artificial (ANN) es un sistema compuesto por capas de unidades de procesamiento (neuronas artificiales), estas se organizan de forma jerárquica, permitiendo que cada capa transforme la representación de los datos y los pase a la siguiente capa. Lo que se denomina ``aprendizaje`` no es más que el ajuste de los pesos en cada conexión a lo largo de numerosas iteraciones usando un algoritmo de retropropagación del error (Backpropagation)  el cual lleva la señal de error desde la última capa (capa de salida) hacia las capas anteriores con el objetivo de minimizar una función de pérdida.
+
+Históricamente, durante 1980 y los 2000 los modelos que más se usaron fueron las Redes Neuronales Recurrentes (RNN) y variantes de estas como las redes LSTM (Long Short-Term Memory) \parencite{hochreiter1997lstm}, en estas arquitecturas se podía procesar secuencias de texto token a token gracias a que internamente un instante $t$ dependía de la entrada actual y de su anterior estado $t-1$ pese a ello se presentaban dos limitaciones grandes. La primera era el \textbf{vanishing gradient problem} donde el gradiente de error se debilitaba en la retropropagación para secuencias largas, esto afectaba el aprendizaje del modelo sobre dependencias lejanas. El segundo problema se relacionaba a la imposibilidad de entrenar paralelamente al modelo, ya que era un requerimiento que cada token se procesara secuencialmente \parencite{managementsolutions2023llm}.
+
+Un tiempo después, por el 2017, Vaswani et al. publica un artículo famoso actualmente \citetitle{vaswani2017attention} donde explica la arquitectura \textbf{Transformer} que redefinió por completo el procesamiento de lenguaje natural. Vaswami aportó el mecanismo de \textbf{auto-atención}, este mecanismo habilita a cada token de la secuencia poner atención a los demás tokens simultáneamente logrando que las dependencias largas se pudieran capturar sin importar la distancia y consiguiendo el procesamiento paralelo de varios tokens.
+
+Teóricamente, este mecanismo se opera con tres matrices, el Query (Q), el Key (K), y Value (V). Esto implica generar para cada token un vector de consulta $q$, un vector clave $c$ y un vector de valor $b$, estos se operan matemáticamente con: 
+
+\begin{equation}
+	Attention(Q, K, V) = softmax\left( \frac{QK^T}{\sqrt{d_k}} \right) V
+\end{equation}
+
+Aquí la dimensionalidad de los vectores clave ($c$) tiene el término $d_k$, el cual se emplea para escalar el producto punto evitando valores excesivamente grandes en la función softmax. De esta operación salia la representación del token ponderado por la cantidad de atención que este debe poner en cada otro token que se encuentra en el contexto; Por ejemplo, se calculaba qué atención necesitaba poner la palabra ``bomba`` en otras como ``activa`` o ``riego`` si la frase era ``¿Está activa la bomba de riego?`` para que se comprendiera.
+
+Extendiéndose ya hacia múltiples tipos de relaciones se necesitaba calcular la atención $h$ veces en paralelo con diferentes matrices $Q_i, K_i, V_i$ concatenando y proyectando los resultados, a este mecanismo se le dio el nombre de \textbf{Multi-Head Attention}.
+
+\begin{equation}
+	MultiHead(Q, K, V) = Concat(head_1, \dots, head_h)W^O
+\end{equation}
+
+Esto facilitaba la especialización en distintas relaciones capturando ya sea dependencias sintácticas, semánticas o pragmáticas. Para completar la arquitectura Transformer se combina entre capas de atención y capas Feed-Forward (red neuronal densa aplicada independientemente a cada token), capas de normalización (Layer Normalization) y conexiones residuales (Skip connections), todo este compuesto de capas facilitan el flujo del gradiente en entrenamientos de modelos profundos.
+ 
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{./src/img/marco_teorico/attention.png}
+	\caption{Modelo de arquitectura transformer \parencite{vaswani2017attention}.}
+	\label{fig:transformer_architecturet}
+\end{figure}
+
+Cuando se comenzaron a entrenar transformers con corpus masivos de texto (billones de tokens con millones de parámetros) siguiendo el paradigma de aprendizaje auto-supervisado (predicción del siguiente token en una secuencia según el contexto anterior) se tuvieron los primeros modelos de gran escala (LLMs). Hoy en día los modelos grandes como GPT, LLaMA, Calude, Gemini, etc. siguen esta base arquitectónica aprendiendo a completar texto en el preentrenamiento con la comprensión funcional del lenguaje, las matemáticas, el código, el razonamiento lógico y todas las áreas que puedan siempre que se les proporcione el conocimiento adecuado. 
+
+\paragraph{Benchmarks Relevantes en la Elección del Modelo}
+
+Los benchmarks son conjuntos de tareas que están preparadas específicamente para medir la capacidad cognitiva de los modelos en ciertas áreas. Para que un benchmark sea válido debe cumplir tres condiciones. La primera es que sus preguntas no estén presentes en los datos de entrenamiento a modo de no contaminar la prueba solo pasándole las respuestas a un modelo; la segunda debe medir capacidad diferenciadora  no trivial y la tercera es que sus resultados deben predecir el rendimiento en tareas reales del dominio que se esta aplicando. En el contexto de HydroEspinaca los benchmarks más relevantes son los que evalúan capacidades de razonamiento, comprensión técnica y seguimiento de instrucciones. A continuación se listan algunos de los benchmarks más relevantes. La información sintetizada sobre los diferentes benchmarks fue sacada de la pagina especializada en benchmarks de modelos IA \citeauthor{artificialanalysis} en donde se encuentra dedicada una serie de información, gráficas y recursos para cada modelo listado posteriormente en este documento, todos los documentos de investigación están citados en artificial analysis: 
+
+\subparagraph{MMLU (Massive Multitask Language Understanding):} 
+
+Se Introdujo por Hendrycks et al. (2020), este test evalúa el conocimiento académico que tiene el modelo entre 57 diferentes materias desde biología, física hasta historia o derecho, esta prueba tiene preguntas con opción múltiple. Si un modelo obtiene buen puntaje responde fácilmente a preguntas técnicas sin información adicional.
+
+\subparagraph{MMLU-Pro:}
+
+Este benchmark se basa en el MMLU pero atiende a las limitaciones de la versión normal, mejorándola con gran cantidad de preguntas, más opciones de respuesta, además la mayoría de preguntas requieren de procesar información visual y textual.
+
+\subparagraph{$\tau^2$-Bench Telecom :}
+
+Este benchmark prueba al modelo simulando una conversación tanto del agente como del usuario cambiando frecuentemente el estado compartido. Permite reconocer las capacidades del modelo para resolver problemas y comprobar la comunicación efectiva
+
+\subparagraph{AA-Omniscience: Knowledge and Hallucination} En esta prueba se premia al modelo cuando responde precisamente pero se penaliza cuando el modelo intenta adivinar respondiendo mal, la prueba contiene más de seis mil preguntas a través de seis dominios relacionados con academia y industria. El puntaje resultante de esta prueba demuestra que entre más alto menos alucinaciones tiene el modelo.
+
+\subparagraph{Humanity's Last Exam:} Este es una de las pruebas más duras debido a que las preguntas están diseñadas por aproximadamente 1.000 expertos de 500 instituciones profesionales incluyendo profesores y doctores. Estas pruebas están hechas para que el modelo demuestre razonamiento profundo y la conexión de conceptos complejos. Se busca comprobar si el modelo puede responder preguntas que normalmente solo un profesional con años de experiencia en una disciplina específica podría contestar.
+
+\subparagraph{GPQA Diamond:} Este test también es altamente exigente porque permite medir la capacidad de razonamiento científico en las áreas STEM (Ciencia, Tecnología, Ingeniería y Matemáticas), son preguntas de opción múltiple redactadas por expertos con doctorados. la versión diamond indica que sus 198 preguntas fueron revisadas meticulosamente para tener mayor calidad y dificultad. 
+
+\subparagraph{AIME 2025:} Es uno de los exámenes más prestigiosos de matemáticas en estados unidos, es un examen que también resuelven personas, aunque solo acceden a él los estudiantes con los puntajes más altos en el examen ACM (American Mathematics Competitions). para los modelos de inteligencia artificial se mide que tan bueno es en la resolución de los 15 problemas de matemática avanzada. lo interesante es que ayuda a reconocer cuando un modelo no solo quiere predecir sino también razonar un problema.
+
+Estos benchmarks fueron influyentes en la decisión sobre que modelo usar para el asistente conversacional de Hydroespinaca, se busco comparar los dos modelos usados en el estudio ``CottonBot`` relatado en el estado del arte sobre un sistema RAG especializado en cultivo de algodón que tenía una tasa de aceptación de precisión alta. En ese estudio los modelos gemini flash 1.5 y gtp 40 mini dieron los mejores resultados, en consecuencia, se quiso hacer una comparativa en el rendimiento de los benchmarks anteriormente explicados, aunque algunos modelos no tienen resultados publicados, se agregó la familia de modelos de gemini flash para comprobar si su puntaje había mejorado lo suficiente y así escogerlo como modelo preferente para el chatbot de Hydroespinaca. los resultados son los siguientes:
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/benchmarks/mmu-pro-bench.png}
+	\caption{Resultados en MMLU-Pro \parencite{artificialanalysis2026modelcomparison}.}
+	\label{fig:benchmark_mmlu_pro}
+\end{figure}
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/benchmarks/t2-benchmark.png}
+	\caption{Resultados en $\tau^2$-Bench Telecom \parencite{artificialanalysis2026modelcomparison}.}
+	\label{fig:benchmark_tau2}
+\end{figure}
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/benchmarks/aa-omni-bench.png}
+	\caption{Resultados en AA-Omniscience \parencite{artificialanalysis2026modelcomparison}.}
+	\label{fig:benchmark_aa_omniscience}
+\end{figure}
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/benchmarks/humanity-last-exam.png}
+	\caption{Resultados en Humanity's Last Exam \parencite{artificialanalysis2026modelcomparison}.}
+	\label{fig:benchmark_humanity_last_exam}
+\end{figure}
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/benchmarks/gpqa-diamond-bench.png}
+	\caption{Resultados en GPQA Diamond \parencite{artificialanalysis2026modelcomparison}.}
+	\label{fig:benchmark_gpqa_diamond}
+\end{figure}
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/benchmarks/aime-bench.png}
+	\caption{Resultados en AIME 2025\parencite{artificialanalysis2026modelcomparison}.}
+	\label{fig:benchmark_aime_2025}
+\end{figure}
+
+Los resultados evidencian que la mejoría ha sido notoria en los modelos de gemini flash y se escogen como modelo a usar para Hydroespinaca debido a su gran velocidad y alto puntaje en pruebas relacionadas a las capacidades necesarias para actuar correctamente y responderle al usuario coherentemente siendo un apoyo y no un problema \parencite{gemini2025}.
+
+\subsubsection{Herramientas y Cálculos Útiles en Hydroespinaca}
+
+\paragraph{OpenWeatherMap One Call API 3.0}
+
+One Call API 3.0 de \citeauthor{OpenWeather2024} es un API meteorológica completa que en una sola petición REST entrega toda la información útil especificada de una ubicación mediante sus coordenadas; Entrega información sobre las condiciones actuales, el pronóstico minuto a minuto para los próximos 60 minutos, el pronóstico horario para los siguientes dos días y el pronóstico diario para 8 días, también cuenta con alertas meteorológicas nacionales. En general es una fuente de información bastante usada en sistemas IoT agrícolas por la cobertura/costo que brinda. Este endpoint garantiza información sobre temperatura mínima y máxima, humedad relativa exterior, velocidad de los vientos, probabilidad de precipitación, avisos meteorológicos del IDEAM, nubosidad, tormentas eléctricas, nivel UV, entre otros. Es muy flexible y cuenta con información especializada o mejorada para quienes contacten solicitando planes especiales enfocados en agricultura, sin embargo para Hydroespinaca se elige su versión gratuita por encontrarse en fase de pruebas y porque aún así garantiza toda la información previamente descrita con una tasa de refresco de 3 minutos.
+
+\paragraph{Lógica de Evaluación de Umbrales}
+
+En el servicio de meteorológica de Hydroespinaca se evalúa el pronóstico horario contra umbrales configurables por el usuario. Por ejemplo, la condición para que una alerta sea activada es:
+
+\begin{equation}
+	\exists n \in [1, H] : hourly[n].temp < T_{\min}
+\end{equation}
+
+donde $H$ es el horizonte de evaluación en horas y $T_{min}$ es el umbral mínimo establecido por el usuario. De manera similar se evalúan las demás condiciones climáticas ya sea con umbrales máximos o mínimos, a diferencia de los que son en base a códigos de confirmación como la tormenta eléctrica.
+
+\paragraph{Quartz Scheduler}
+
+Quartz es una librería para ecosistemas como .NET que ayuda en la planificación de tareas con un soporte de alta granularidad, manejo de fallos y ejecución distribuida en expresiones cronológicas. Quartz tiene la forma de siete campos en los que se incluyen por orden segundos, minutos, horas, día\_mes, mes, día\_semana, año. Por ejemplo para todos los días de la semana a las 8:00 pm se vería como (0 - 0 - 20 - * - * - ? - *). Es una librería que mejora la precisión en resoluciones de un segundo y se plantea su uso en Hydroespinaca para agendar la hora en que los usuarios quieran recibir el resumen diario debido a que Quartz maneja Jobs independientes y Triggers que son ligeros y no necesitan estar computacionalmente todo el tiempo gastando recursos para verificar el tiempo y si hay alertas que enviar \parencite{quartznet2026docs}.
+
+\paragraph{iFirebase Cloud Messaging (FCM)}
+
+Es el protocolo de mensajería que Google implementó para la entrega de notificaciones push a dispositivos Android/IOS con una latencia baja de apenas segundos incluso si la app se encuentra en segundo plano. El funcionamiento se logra mediante un Token generado para cada usuario que habilite este canal de comunicación, el token se almacena en base de datos relacionando su información con el usuario y es requerido cada vez que se envía una notificación \parencite{GoogleFCM2026}.
+
+\paragraph{Retorno de Inversión (ROI)}
+
+El retorno de Inversión es el indicador financiero más utilizado para evaluar la viabilidad de una inversión tecnológica en agricultura. Esta se define como:
+
+\begin{equation}
+	ROI = \left( \frac{Beneficio Neto}{Costo Total de Inversión} \right) \times 100
+\end{equation}
+
+donde el beneficio neto es el resultado de restar los ingresos generados en una ventana de cultivos y los costos operativos totales del ciclo, con respecto al costo total de inversión, este incluye tanto el capital inicial en infraestructura, hardware, como los costos recurrentes. En sistemas hidropónicos es usual ver el cálculo de ROI por cada ciclo de cultivo y de esto se realiza una proyección a 12 meses para evaluar la sostenibilidad económica.
+
+En Hydroespinaca el costo neto por ciclo $B_c$ se puede estimar como: 
+
+\begin{equation}
+	B_c = P_k * W_k - C_{agua} - C_{energía} - C_{nutrientes} - C_{operación}
+\end{equation}
+
+Donde $P_k$ es el precio de venta por kilogramo, $W_k$ el peso cosechado en kilogramos y los términos $C$ son los costos en recursos del ciclo.
+
+\paragraph{Costo Energético por Ciclo}
+
+El consumo eléctrico total resultante de un ciclo, en este caso identificado con el término $E_{ciclo}$ puede ser obtenido en el caso de Hydroespinaca si se suma el consumo de cada actuador ponderado por su tiempo de activación:
+
+\begin{equation}
+	E_{ciclo} = \sum_{i=1}^{N} P_i \cdot t_i
+\end{equation}
+
+Con el resultado de este cálculo, se puede obtener el costo monetario aplicando la tarifa eléctrica vigente $\lambda$ (\textbf{COP/kWh}). Esta ecuación necesita convertir la tarifa eléctrica vigente a la unidad de KiloWatt por Hora:
+
+\begin{equation}
+	C_{energía} = \left( \frac{E_{ciclo}}{1000} \right) \cdot \lambda
+\end{equation}
+ 
+ En el caso de Hydroespinaca como ya fue documentado el consumo promedio y se tiene la duración de activación de cada actuador se tiene una base real que permite implementar estos cálculos para el servicio de inteligencia de negocio.
+
+\paragraph{Costo por Kilogramo Producido} 
+
+Definido en este caso como $C_u$ es un indicador directo para evaluar si el sistema hidropónico es competitivo frente al mercado: 
+
+\begin{equation}
+	C_u = \frac{C_{agua} + C_{energía} + C_{nutrientes} + C_{operación}}{W_k} \quad (COP/kg)
+\end{equation}
+
+Este indicador permite al usuario que gestiona el invernadero compara el costo de producción con el precio de compra en el mercado y entender cual es el margen operativo real. Esta métrica como ya fue demostrada por Moya et al. al ser visualizada en tiempo real permite ajustar activamente la operación del cultivo y reducir consumos de energía y agua. Esto justifica su inclusión en Hydroespinaca como información relevante en el panel DSS.

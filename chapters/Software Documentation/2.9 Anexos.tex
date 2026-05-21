@@ -1,0 +1,28 @@
+% ==== ANEXOS ====
+% --- En lugar de \section{Anexos} y \subsection{…}, hacemos lo siguiente: ---
+\section{ANEXOS}
+\appendix
+% 1) ---------------- Anexo A - Manual de Usuario ----------------
+\anexo{Anexo A - Manual de Usuario}
+
+% Inserta todas las páginas del manual de usuario en PDF como parte del anexo A
+% Ajusta la ruta si cambias la ubicación del archivo
+% Escala el PDF para que respete los márgenes y no cubra el pie de página
+\includepdf[
+    pages=-,
+    pagecommand={\thispagestyle{fancy}},
+    width=\textwidth,
+    height=\textheight,
+    keepaspectratio
+]{./src/annexes/manual-de-usuario.pdf}
+
+
+% 2) ---------------- Anexo B - Manual de Instalación ----------------
+\anexo{Anexo B - Manual de Instalación}
+\includepdf[
+    pages=-,
+    pagecommand={\thispagestyle{fancy}},
+    width=\textwidth,
+    height=\textheight,
+    keepaspectratio
+]{./src/annexes/manual-tecnico.pdf}

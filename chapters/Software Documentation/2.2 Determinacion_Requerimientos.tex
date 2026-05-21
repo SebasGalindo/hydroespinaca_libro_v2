@@ -1,0 +1,516 @@
+\section{DETERMINACIÓN DE REQUERIMIENTOS}
+
+\subsection{REQUERIMIENTOS FUNCIONALES}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF01}
+		\label{tab:rf01_weather_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF01 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Consulta de condiciones meteorológicas actuales \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema consultará la API de OpenWeather para obtener las condiciones meteorológicas en tiempo real correspondientes a la ubicación del invernadero (Mosquera, Cundinamarca), incluyendo temperatura, humedad, velocidad del viento, índice UV y descripción del estado del cielo. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF02}
+		\label{tab:rf02_weather_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF02 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Pronóstico meteorológico extendido \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema obtendrá y almacenará en caché (por 30 minutos) un pronóstico completo que incluya las condiciones actuales, el pronóstico horario para las próximas 48 horas y el pronóstico diario para los próximos 8 días, con datos de temperatura mínima y máxima, humedad, precipitación, viento e índice UV. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF03}
+		\label{tab:rf03_weather_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF03 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de configuración de umbrales de alerta \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá crear, consultar y actualizar la configuración de umbrales de alerta asociada a un sistema fuzzy. Cada configuración definirá los tipos de alerta habilitados (lluvia intensa, calor extremo, frío extremo, viento fuerte, tormenta eléctrica, entre otros), su valor umbral, el operador de comparación, el número máximo de días de pronóstico a evaluar y si se permiten alertas duplicadas al mismo día. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF04}
+		\label{tab:rf04_weather_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF04 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Inicialización de configuración de alertas por defecto \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá inicializar una configuración de alertas con valores por defecto para un sistema fuzzy que no tenga configuración previa, creando un conjunto base de umbrales recomendados para cultivos hidropónicos. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF05}
+		\label{tab:rf05_weather_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF05 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Evaluación automática periódica de alertas meteorológicas \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema ejecutará de forma automática cada 30 minutos un proceso de evaluación que obtendrá el pronóstico más reciente, lo comparará contra los umbrales de todas las configuraciones activas, generará alertas cuando se supere algún umbral y las enviará a los usuarios suscritos a través del servicio de notificaciones. El proceso evaluará tanto el pronóstico diario (hasta el número de días configurado) como ventanas de lluvia acumulada en el pronóstico horario. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF06}
+		\label{tab:rf06_weather_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF06 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Deduplicación de alertas por usuario \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema evitará el envío de alertas duplicadas al mismo usuario para el mismo tipo de evento y la misma fecha de pronóstico dentro de un ciclo de evaluación, registrando cada entrega en un log de deduplicación. Este comportamiento será configurable por sistema fuzzy mediante el campo de permiso de alertas repetidas. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF07}
+		\label{tab:rf07_weather_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF07 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Consulta y gestión de alertas generadas \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá consultar el historial de alertas meteorológicas generadas, aplicando filtros por sistema fuzzy, usuario, rango de fechas y estado de lectura. Adicionalmente, permitirá marcar alertas individuales como leídas para un usuario específico. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF08}
+		\label{tab:rf01_chatbot_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF08 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de sesiones de conversación \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá crear, listar y eliminar sesiones de conversación por usuario. Cada sesión agrupará el historial de mensajes de una conversación independiente. El listado soportará paginación mediante parámetros de desplazamiento y límite. La eliminación archivará la sesión sin borrar el historial. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF09}
+		\label{tab:rf02_chatbot_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF09 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Consulta de historial de mensajes \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá obtener el historial completo de mensajes de una sesión de conversación, incluyendo los mensajes del usuario y las respuestas del asistente en orden cronológico. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF10}
+		\label{tab:rf03_chatbot_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF10 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Respuesta conversacional con generación aumentada por recuperación (RAG) \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema recibirá el mensaje del usuario, recuperará los fragmentos de conocimiento más relevantes de la base vectorial mediante búsqueda semántica y generará una respuesta contextualizada utilizando un modelo de lenguaje grande. La respuesta será transmitida al cliente token por token mediante Server-Sent Events (SSE) para una experiencia de escritura en tiempo real. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF11}
+		\label{tab:rf04_chatbot_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF11 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Sincronización y reindexación de la base de conocimiento \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema recibirá notificaciones de cambios en entidades del servicio fuzzy (creación, actualización o eliminación de sistemas, variables y reglas) y actualizará automáticamente los vectores de conocimiento correspondientes. Adicionalmente, expondrá un endpoint para reindexar toda la base de conocimiento de forma manual cuando sea requerido por un administrador. Ambas operaciones serán accesibles únicamente mediante credenciales máquina a máquina. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF12}
+		\label{tab:rf01_bi_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF12 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de versiones de configuración de costos \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá crear, consultar, actualizar y eliminar versiones de configuración de costos unitarios de recursos (electricidad por kWh, agua por litro, nutrientes por litro), definiendo el rango de fechas de vigencia de cada versión. Al crear una nueva versión, la versión anterior quedará desactivada automáticamente. La consulta soportará filtrado por rango de fechas y listará la versión activa actual. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF13}
+		\label{tab:rf02_bi_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF13 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de registros de consumo manual \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá registrar, consultar y eliminar entradas de consumo manual de recursos (electricidad en kWh, agua en litros, nutrientes en litros), asociando cada entrada a un período de tiempo y un costo. La consulta soportará filtros por tipo de recurso y rango de fechas. Se dispondrá también de un endpoint de resumen que devolverá los totales agregados de consumo y costo para un período determinado. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF14}
+		\label{tab:rf03_bi_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF14 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de registros de producción \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá registrar, consultar y eliminar ciclos de producción de cultivos, capturando el nombre del cultivo, las fechas de inicio y cosecha, los kilogramos producidos, el precio de venta por kilogramo y la moneda utilizada. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF15}
+		\label{tab:rf04_bi_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF15 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Cálculo de costos operacionales de actuadores \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema calculará el costo eléctrico estimado asociado al funcionamiento de los actuadores del invernadero en un período dado, a partir de la duración de operación de cada actuador y su consumo en vatios, distribuido proporcionalmente según las versiones de configuración de costos vigentes en el período. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF16}
+		\label{tab:rf05_bi_creados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF16 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Análisis de rentabilidad de ciclo productivo \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema calculará la rentabilidad de un ciclo de producción combinando los ingresos por venta (kilogramos producidos × precio), los costos operacionales de actuadores (opcionales) y los costos de consumo manual registrados. Entregará el beneficio neto, el margen de ganancia porcentual, el costo por kilogramo producido, la huella hídrica aproximada y, si se proporciona una inversión inicial, el retorno sobre la inversión (ROI). \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF17}
+		\label{tab:rf01_notification_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF17 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Envío de notificaciones multicanal \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema enviará notificaciones a los usuarios a través de los canales habilitados en sus preferencias (correo electrónico, notificación push móvil o web, y WhatsApp). El envío multicanal agrupará todos los canales activos del usuario en una sola solicitud, garantizando entrega coordinada. El canal de correo electrónico soportará clave de idempotencia para evitar envíos duplicados. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF18}
+		\label{tab:rf02_notification_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF18 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de grupos de notificación \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá crear, consultar, actualizar y eliminar grupos de notificación, que representan listas de destinatarios con nombre para el envío de comunicaciones colectivas. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF19}
+		\label{tab:rf03_notification_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF19 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de preferencias de notificación por usuario \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá consultar y actualizar las preferencias de notificación de cada usuario, incluyendo los canales habilitados (correo, push, WhatsApp), la activación del resumen diario, el horario de silencio (quiet hours) y la suscripción a alertas meteorológicas de sistemas fuzzy específicos. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF20}
+		\label{tab:rf04_notification_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF20 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de suscripciones push \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá registrar, consultar y eliminar suscripciones de notificación push asociadas a dispositivos de usuario (tokens Expo para móvil o Web Push para navegador), identificando la plataforma y el nombre del dispositivo para facilitar la gestión de múltiples dispositivos por usuario. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF21}
+		\label{tab:rf05_notification_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF21 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Generación y envío automático de resumen diario \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema ejecutará diariamente un proceso programado que recopilará datos de las últimas 24 horas de los servicios de sensores, actuadores, sistema fuzzy y clima, generará un resumen en formato HTML y texto plano, y lo enviará a los usuarios que tengan habilitada esta funcionalidad y no se encuentren en horario de silencio. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF22}
+		\label{tab:rf06_notification_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF22 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Consulta de historial de notificaciones \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá consultar el historial de notificaciones enviadas a un usuario, con soporte para filtros por canal, estado de entrega y rango de fechas, permitiendo al usuario revisar comunicaciones anteriores y verificar el estado de entrega de cada una. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\paragraph{Fuzzy Service}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF23}
+		\label{tab:rf01_fuzzy_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF23 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de sistemas fuzzy \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá crear, consultar, actualizar, activar y eliminar sistemas de lógica difusa. El listado soportará paginación y filtros por nombre, estado activo y rango de fechas de creación. La activación de un sistema desactivará automáticamente cualquier otro sistema previamente activo, garantizando que solo uno esté en ejecución en todo momento. La consulta individual devolverá el sistema con todas sus variables y reglas asociadas. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF24}
+		\label{tab:rf02_fuzzy_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF24 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de variables fuzzy \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá crear, consultar, actualizar y eliminar variables de lógica difusa (de tipo entrada o salida), definiendo su nombre, valores mínimo y máximo, referencia a la variable de sensor o actuador correspondiente, y los términos lingüísticos asociados. Se dispondrá de consulta por sistema y de endpoints específicos para agregar o remover términos de una variable existente. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF25}
+		\label{tab:rf03_fuzzy_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF25 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de términos fuzzy \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá crear, consultar, actualizar y eliminar términos lingüísticos (como ``bajo'', ``medio'', ``alto'') asociados a variables fuzzy, definiendo el tipo de función de pertenencia (triangular, trapezoidal, gaussiana, entre otras) y sus parámetros de forma. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF26}
+		\label{tab:rf04_fuzzy_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF26 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Gestión de reglas fuzzy \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá crear, consultar, actualizar y eliminar reglas de inferencia fuzzy, compuestas por condiciones antecedentes (variable-término), conectores lógicos (AND/OR) y consecuentes (variable de salida con término y peso). Se dispondrá de endpoints específicos para modificar condiciones individuales, los conectores lógicos de la regla y el consecuente de forma independiente. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF27}
+		\label{tab:rf05_fuzzy_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF27 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Evaluación y persistencia de inferencias fuzzy \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema ejecutará el motor de inferencia fuzzy (método Mamdani) sobre el sistema activo a partir de los valores de entrada proporcionados, determinará las reglas disparadas, calculará los valores de salida defuzzificados y persistirá el resultado de la evaluación con sus entradas, reglas activadas, salidas y marca temporal. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF28}
+		\label{tab:rf06_fuzzy_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF28 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Simulación de inferencia fuzzy sin persistencia \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá ejecutar el motor de inferencia fuzzy con valores de entrada arbitrarios sobre un sistema específico sin almacenar el resultado, con el propósito de verificar el comportamiento de las reglas durante la fase de diseño y ajuste del sistema. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF29}
+		\label{tab:rf07_fuzzy_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF29 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Consulta de historial y estadísticas de evaluaciones \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá consultar el historial de evaluaciones fuzzy con filtros por sistema, rango de fechas y ordenamiento configurable, con soporte de paginación. Dispondrá de un endpoint de evaluaciones recientes (últimas 24 horas por defecto, configurable hasta 7 días) y un endpoint de estadísticas que entregará conteos por sistema, totales diarios y promedios de resultados. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Requerimiento funcional RF30}
+		\label{tab:rf08_fuzzy_actualizados}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Identificación del requerimiento} & RF30 \\
+			\hline
+			\textbf{Nombre del requerimiento} & Clonado, exportación e importación de sistemas fuzzy \\
+			\hline
+			\textbf{Descripción del requerimiento} & El sistema permitirá crear una copia completa de un sistema fuzzy existente incluyendo todas sus variables, términos y reglas (clonado profundo). Adicionalmente, permitirá exportar un sistema a formato JSON portable e importar sistemas desde ese mismo formato, facilitando la transferencia de configuraciones entre entornos. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}

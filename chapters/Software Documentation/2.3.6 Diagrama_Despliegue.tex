@@ -1,0 +1,10 @@
+Este diagrama ilustra la arquitectura de despliegue del sistema, como se ha manejado en toda la actualización a la versión dos esta arquitectura demuestra una implementación 
+totalmente funcional en una infraestructura de nube como ya lo hizo su primera versión. Con respecto al manejo de despliegue se siguió manteniendo cada contenedor de Docker para cada microservicio en una maquina virtual alojada en los servidores de la nube Oracle Cloud, fue escogido este proveedor por contar con una infraestructura de servicios alojados en Colombia, lo que permite que el software de Hydroespinaca tenga menos latencia.
+Para este nuevo diagrama se incluyeron los 3 nuevos servicios y se actualizó el servicio de notificaciones con sus nuevas conexiones hacia WhatsApp y Firebase.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagrama_despliegue.png}
+    \caption{Diagrama de despliegue del sistema.}
+    \label{fig:diagrama_despliegue}
+\end{figure}

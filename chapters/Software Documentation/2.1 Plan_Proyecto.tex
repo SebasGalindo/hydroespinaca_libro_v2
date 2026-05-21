@@ -1,0 +1,32 @@
+\section{PLAN DE PROYECTO}
+
+El plan de proyecto para la segunda parte de Hydroespinaca se planeo para contener nueve secciones principales que permiten un desarrollo desde el once de enero hasta el treinta de abril de 2026 flexible que garantiza tiempo suficiente para desarrollar, probar y optimizar un código bien estructurado. Inicialmente se realizó la planificación, la investigación técnica, la definición de requerimientos y la documentación introductoria, una vez completado, se abordó el modelado y diseño de las soluciones incluyendo las entidades de dominio, las comunicaciones entre servicios y los ajustes iniciales para mantener la arquitectura que venía consolidada desde la primera versión.
+
+Para la fase de implementación se desarrolló primero el servicio de inteligencia de negocio(BI-Service) hasta tener sus pruebas unitarias en la capa de aplicación y dominio, las vistas para la página web y las pantallas para la aplicación móvil. Luego de esto se evaluó el servicio de lógica difusa para conocer como mejorarlo sin dañar la funcionalidad del sistema, incorporando funcionalidades para crear, editar, duplicar, exportar e importar sistemas fuzzy, así como también las simulaciones de las reglas activadas más su valor según lecturas ficticias. Todo este servicio al estar completo su desarrollo se implementaron las pruebas y las vistas, patrón que se repite en cada una de las siguientes fases donde se incluye desarrollar o actualizar un servicio. 
+
+Después se desarrolló el servicio meteorológico y, en paralelo, se amplió el servicio de notificaciones para soportar alertas meteorológicas, notificaciones push en web y móvil, en adición se agrego la funcionalidad de resúmenes diarios programados con Quartz, incluyendo además la integración del canal de comunicación de mensajería WhatsApp mediante Meta, funcionalidad que tardo al necesitar la aprobación de plantillas.
+
+Finalmente se construyó el servicio de asistente conversacional (Chatbot-Service) con arquitectura basada en recuperación de información contextual (RAG), integrando Gemini Flash 3.0, MongoDB Atlas Vector Search, el modelo de embeddings de Google para llenar de información la colección que tendría los vectores sobre el invernadero y los sistemas fuzzy a través de manuales e información directa de la base de datos que se encontraba en otras colecciones, esto incluyó nuevamente una modificación en el servicio fuzzy para agregar la automatización de vectorización de un sistema fuzzy cada vez que fuera creado o actualizado. Al cierre del proyecto se realizaron ajustes de UI/UX, pruebas unitarias globales, pruebas de integración, seguridad y optimización, validaciones con el invernadero activo, elaboración de la documentación final, manual técnico, manual de usuario y aplicación de correcciones derivadas de la retroalimentación del director.
+
+Las Figuras ~\ref{fig:cronograma_general_1}, ~\ref{fig:cronograma_general_2} y ~\ref{fig:cronograma_general_3} presentan el cronograma general del proyecto generado en la sección de gestión de proyectos en la plataforma ClickUp, donde se reflejan las dependencias, duraciones y relaciones entre tareas, con una línea base de ejecución.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{./src/img/cronograma_hydroespinaca_v2_1.png} 
+    \caption{Cronograma general del proyecto HydroEspinaca Versión Extendida - Parte 1. Fuente: Elaboración propia.}
+    \label{fig:cronograma_general_1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{./src/img/cronograma_hydroespinaca_v2_2.png} 
+    \caption{Cronograma general del proyecto HydroEspinaca Versión Extendida - Parte 2. Fuente: Elaboración propia.}
+    \label{fig:cronograma_general_2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/cronograma_hydroespinaca_v2_3.png} 
+	\caption{Cronograma general del proyecto HydroEspinaca Versión Extendida - Parte 3. Fuente: Elaboración propia.}
+	\label{fig:cronograma_general_3}
+\end{figure}

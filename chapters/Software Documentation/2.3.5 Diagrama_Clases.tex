@@ -1,0 +1,92 @@
+Respecto a los diagramas de clases para la versión dos de Hydroespinaca, al contar igual que en su primera versión con una arquitectura de microservicios y al estar cada microservicio desarrollado mediante arquitectura limpia, la cual separa el software por capas se cuenta con una cantidad alta de archivos que solo generaría ruido en un diagrama. Por este motivo se mantiene la idea de realizar un diagrama de clases por microservicio y mostrando solo las entidades importantes de la capa del dominio y sus relaciones. En este caso aunque no se incluyen notas descriptivas sobre la capa de aplicación, estructura o presentación estas cumplen un papel similar en cada microservicio. se explica brevemente cada una como antesala del diagrama. En cuanto a los microservicios que no fueron modificados sustancialmente como el servicio de actuadores, el servicio de sensores, el bff service (por lo menos en su capa de dominio) y el servicio de autenticación, no serán descritos y pueden ser consultados en la primera versión del libro al mantener valides por la similitud que conservan en esta segunda versión. Algunos como el bff service si fueron modificados en su capa de infraestructura y presentación para el manejo de los nuevos microservicios su funcionamiento principal sigue conservando el mismo principio de operación.
+
+\subsubsection{Diagrama de Clases de BI Service}
+El microservicio \textit{Business Intelligence} (BI) maneja todas las entidades que operan sobre cálculos económicos del cultivo. permite mantener un control completo y adaptable de los costos, consumos y ganancias que se generan en un ciclo de producción en un rango de fechas, se encarga correctamente de utilizar los valores correctos según las fechas a la hora de realizar el análisis de rentabilidad generando indicadores precisos y útiles para el usuario.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_clases/diagrama_clases_bi_service.png}
+    \caption{Diagrama de clases del servicio \textit{Business Intelligence} (BI).}
+    \label{fig:diagrama_clases_bi_service}
+\end{figure}
+
+\subsubsection{Diagrama de Clases del Fuzzy Service}
+El microservicio de lógica difusa es responsable de procesar las lecturas de los sensores
+utilizando un motor de lógica difusa Mamdani para generar comandos automáticos 
+hacia el microservicio de actuadores. Esto permite un control inteligente y adaptativo
+del invernadero basado en conocimiento experto representado en reglas difusas y en los
+términos lingüísticos adaptados para cada variable ambiental. Además permite la distribución de datos para generar chunks de información relevante hechos por el Chatbot Service. Aunque mantiene similitud con la primera versión de Hydroespinaca, ahora se tiene más control de la evaluación fuzzy permitiendo más funciones de membresía y mejor evaluación fuzzy junto con simulación sin persistencia en base de datos.
+A continuación se separan la capa de dominio en tres diagramas, el primero relata las clases de dominio principales que permiten buena estructura en los sistemas fuzzy, el segundo describe las clases anexas a las entidades para controlar mejor las opciones que hay para cada campo en las entidades y el tercero muestra las interfaces que son implementadas en la capa de infraestructura para hacer los procesos clave del servicio.
+ 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_clases/class_diagram_domain_fuzzy_service.png}
+    \caption{Diagrama de clases del servicio de lógica difusa.}
+    \label{fig:diagrama_clases_fuzzy_service_domain}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_clases/class_diagram_enumerations_fuzzy_service.png}
+	\caption{Diagrama de clases del servicio de lógica difusa.}
+	\label{fig:diagrama_clases_fuzzy_service_enumerations}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_clases/class_diagram_interfaces_fuzzy_service.png}
+	\caption{Diagrama de clases del servicio de lógica difusa.}
+	\label{fig:diagrama_clases_fuzzy_service_interfaces}
+\end{figure}
+
+
+\subsubsection{Diagrama de Clases del Notification Service}
+El microservicio de notificaciones tiene la responsabilidad de hacer todos los procesos necesarios para enviar a los proveedores respectivos como Gmail, Meta cloud api (WhatsApp), Firebase o los navegadores entreguen la notificación al usuario correcto y con la información adecuada. Este servicio debe manejar toda la información relacionada a como y cuando los usuarios quieren ser notificados, por eso debe verificar la información guardada en la base de datos para que se usen los canales correctos con sus respectivos tokens de autorización. Aquí en este servicio se hace una preparación exhaustiva del contenido a enviar sanitizandolo para evitar vulnerabilidades y organizandolo para garantizar que los proveedores reciban la información tal cual es permitida evitando fallos. Estos diagramas tambien son divididos para mostrar las entidades relacionadas a la implementación que se tenía desde la primera versión de Hydroespinaca con los correos y su idempotencia y como segundo diagrama se muestran las entidades relacionadas con el manejo multicanal.  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_clases/diagrama_clases_notification_email.png}
+    \caption{Diagrama de clases del servicio de notificaciones.}
+    \label{fig:diagrama_clases_notification_service_email}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_clases/diagrama_clases_notification_multichanel.png}
+	\caption{Diagrama de clases del servicio de notificaciones.}
+	\label{fig:diagrama_clases_notification_service_multi}
+\end{figure}
+
+\subsubsection{Diagrama de Clases del Weather Service}
+El microservicio de clima es responsable de obtener datos recurrentemente del API de OpenWeatherMap para conocer el pronóstico de los próximos ocho días, se encarga de cachear la información, de estructurarla correctamente para que el frontend tenga todos los detalles del día actual, las siguientes 24 horas y el resumen de los próximos ocho días. Además se encarga con un proceso en segundo plano de revisar si existen alertas meteorológicas a enviar para el sistema fuzzy activo.
+Así como en servicios anteriores se dividen los diagramas en entidades de la capa de dominio y las interfaces que son implementadas en la capa de infraestructura para implementar correctamente las funcionalidades del microservicio.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_clases/diagrama_clases_weather_service_entities.png}
+    \caption{Diagrama de clases del servicio de sensores.}
+    \label{fig:diagrama_clases_weather_service_entidades}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_clases/diagrama_clases_weather_service_interfaces.png}
+	\caption{Diagrama de clases del servicio de sensores.}
+	\label{fig:diagrama_clases_weather_service_interfaces}
+\end{figure}
+
+\subsubsection{Diagrama de Clases del Chatbot Service}
+El microservicio de asistente conversacional (Chatbot) es responsable de gestionar la ingesta de datos para la colección de chucks vectorizados que contiene información relevante que después es recuperada mediante búsqueda con la herramienta Vector Search, este proceso lo debe hacer cada vez que es actualizado o creado un sistema fuzzy, sus variables, términos o reglas, Manteniendo así los datos correctos en el sistema. Por otro lado, se encarga de la comunicación con los modelos de Gemini que permiten tanto el embedding de texto como el envío de preguntas más contexto para obtener respuestas más humanas que asistan al usuario. Este microservicio mantiene un uso minuciosamente estudiado de la información para que la búsqueda vectorizada recupere los documentos indicados para que el usuario pueda responder bien, sin alucinaciones. Para este diagrama también se separan los diagramas de forma que permitan entender las entidades de dominio y las interfaces que sirven como base de implementación en la capa de infraestructura.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_clases/diagrama_clases_chatbot_service_dominio.png}
+    \caption{Diagrama de clases sobre las entidades del servicio de asistente conversacional.}
+    \label{fig:diagrama_clases_chatbot_service_entidades}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_clases/diagrama_clases_chatbot_service_interfaces.png}
+	\caption{Diagrama de clases sobre las interfaces del servicio de asistente conversacional.}
+	\label{fig:diagrama_clases_chatbot_service_interfaces}
+\end{figure}

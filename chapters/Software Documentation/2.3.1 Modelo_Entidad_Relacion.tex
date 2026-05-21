@@ -1,0 +1,1003 @@
+Para la versión extendida de Hydroespinaca se mantiene el uso de la base de datos NoSQL MongoDB, gracias a que cuenta con estructuras flexibles, escalables para el almacenamiento y la lectura concurrente de datos y permite la búsqueda vectorizada integrada de información pasada por modelos de embedding. Esta base de datos se aloja en la nube mediante el servicio MongoDB Atlas que permite una alta personalización en seguridad, garantizando que el acceso a la información sea restringido a apenas el necesario, seguridad aplicada basada en permisos específicos para usuarios que manejan servicios concretos, además del bloqueo y/o acceso a direcciones IPs agregadas por el desarrollador.
+
+Se elige esta tecnología debido a la naturaleza de los datos en el proyecto, ya que en IoT se incluyen lecturas periódicas de sensores con diferentes frecuencias, registros de diferentes eventos con estructuras que pueden variar, por otro lado el envío de notificaciones puede contener datos para un usuario que para otro no, colecciones con una recurrencia de datos alta y una estructura mas controlada y con manejo de fechas pueden tener la funcionalidad especial de time series collection donde internamente son organizadas en un bucket para menor espacio de ocupación en base de datos y mayor velocidad de lectura, permitiendo una funcionalidad dinámica de una entidad, con esto, se logra tener optimizado el almacenamiento de datos para adaptarse a las necesidades del sistema.
+
+A continuación se organiza por servicios los modelos que mantuvieron su estructura desde la primera versión y cuales han sido agregados o modificados.
+
+\subsubsection{Auth Service}
+
+\paragraph{Colección: Users}
+
+La colección almacena la información principal de los usuarios del sistema, incluyendo sus credenciales de acceso, su rol asignado y la aceptación de términos y condiciones. se agrego a la estructura de la versión uno el campo \textbf{HasAcceptedTerms}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{./src/img/modelos/user.png} 
+	\caption{Estructura de la colección Users del Auth Service.}
+	\label{fig:user_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del usuario, generado automáticamente por MongoDB. Permite distinguir de forma unívoca cada documento dentro de la colección.
+	
+	\item \textbf{Username}: Nombre de usuario utilizado para identificar al usuario dentro del sistema.
+	
+	\item \textbf{Email}: Dirección de correo electrónico del usuario. Se emplea para autenticación, notificaciones y procesos de recuperación de cuenta.
+	
+	\item \textbf{Password}: Contraseña del usuario almacenada de forma segura mediante hash. Se utiliza en el proceso de autenticación.
+	
+	\item \textbf{RoleId}: Identificador del rol asociado al usuario. Referencia un documento de la colección de roles y define sus permisos de acceso.
+	
+	\item \textbf{HasAcceptedTerms}: Campo booleano que indica si el usuario aceptó los términos y condiciones del sistema. 
+\end{itemize}
+
+\paragraph{Colección: Roles}
+
+Define los distintos roles disponibles en el sistema y agrupa los permisos asociados a cada uno de ellos. Se mantiene igual que en la primera versión de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{./src/img/modelos/roles.png} 
+	\caption{Estructura de la colección Roles del Auth Service.}
+	\label{fig:roles_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del rol dentro de la colección.
+	
+	\item \textbf{name}: Nombre descriptivo del rol. Permite identificarlo de forma legible dentro del sistema.
+	
+	\item \textbf{code}: Código único del rol. Se utiliza como identificador funcional en validaciones internas.
+	
+	\item \textbf{permissions}: Arreglo de cadenas que contiene los permisos asignados al rol. Define las acciones que los usuarios con este rol pueden ejecutar.
+\end{itemize}
+
+\paragraph{Colección: Permissions}
+
+Almacena los permisos individuales que pueden ser asignados a los roles del sistema. Se mantiene igual que en la primera versión de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{./src/img/modelos/permissions.png} 
+	\caption{Estructura de la colección Permissions del Auth Service.}
+	\label{fig:permissions_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del permiso dentro de la base de datos.
+	
+	\item \textbf{name}: Nombre del permiso. Describe de forma breve la capacidad o acción autorizada.
+	
+	\item \textbf{code}: Código único del permiso. Se utiliza para validaciones internas y control de acceso.
+	
+	\item \textbf{description}: Descripción textual del permiso. Explica con mayor detalle su propósito dentro del sistema.
+\end{itemize}
+
+\paragraph{Colección: UserSessions}
+
+Almacena la información de las sesiones activas o históricas de los usuarios, permitiendo gestionar autenticación, seguimiento de actividad y revocación de sesiones. Se mantiene igual que en la primera versión de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\textwidth]{./src/img/modelos/user_sessions.png} 
+	\caption{Estructura de la colección UserSessions del Auth Service.}
+	\label{fig:user_sessions_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la sesión.
+	
+	\item \textbf{userId}: Identificador del usuario al que pertenece la sesión. Referencia al documento del usuario autenticado.
+	
+	\item \textbf{sessionId}: Identificador único de la sesión generado por el sistema. Permite distinguir múltiples sesiones de un mismo usuario.
+	
+	\item \textbf{clientId}: Identificador del cliente o aplicación desde donde se originó la sesión.
+	
+	\item \textbf{accessTokenHash}: Hash del token de acceso asociado a la sesión. Se almacena de esta forma por seguridad.
+	
+	\item \textbf{refreshToken}: Token de refresco utilizado para renovar el acceso sin requerir un nuevo inicio de sesión.
+	
+	\item \textbf{csrfToken}: Token utilizado como medida de protección frente a ataques CSRF.
+	
+	\item \textbf{ipAddress}: Dirección IP desde la cual se inició o utilizó la sesión.
+	
+	\item \textbf{userAgent}: Información del navegador, dispositivo o cliente utilizado por el usuario.
+	
+	\item \textbf{revoked}: Valor booleano que indica si la sesión fue revocada.
+	
+	\item \textbf{createdAt}: Fecha y hora en que la sesión fue creada.
+	
+	\item \textbf{lastActivity}: Fecha y hora de la última actividad registrada en la sesión.
+	
+	\item \textbf{expiresAt}: Fecha y hora en que la sesión expira.
+	
+	\item \textbf{revokedAt}: Fecha y hora en que la sesión fue revocada. Puede tomar el valor \texttt{null} si la sesión sigue activa.
+\end{itemize}
+
+\subsubsection{Weather Service}
+
+\paragraph{Colección: WeatherForecastCache}
+
+Almacena en caché la información meteorológica consultada por el sistema, incluyendo condiciones actuales, pronóstico por horas, pronóstico diario y alertas gubernamentales. Es una entidad que permite mantener el conocimiento del pronostico aún si futuras llamadas al API tienen un problema. Entidad nueva en el sistema Hydroespinaca versión dos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/weather_forecast_cache.png} 
+	\caption{Estructura de la colección WeatherForecastCache del Weather Service.}
+	\label{fig:weather_forecast_cache_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del registro de caché. Permite asociar de forma única una consulta meteorológica almacenada.
+	
+	\item \textbf{fetched\_at}: Fecha y hora en la que la información meteorológica fue obtenida desde la fuente externa.
+	
+	\item \textbf{expires\_at}: Fecha y hora en la que el registro en caché deja de ser válido y debe actualizarse.
+	
+	\item \textbf{current}: Objeto que contiene las condiciones meteorológicas actuales del sistema, como temperatura, humedad, presión, descripción climática, velocidad del viento, índice UV, nubosidad, lluvia y horarios de salida y puesta del sol.
+	
+	\item \textbf{hourly}: Arreglo de objetos de tipo \texttt{WeatherDetails} que representa el pronóstico meteorológico por hora.
+	
+	\item \textbf{daily}: Arreglo de objetos de tipo \texttt{DailyForecast} que representa el pronóstico diario. Incluye información adicional como temperatura máxima, temperatura mínima, fase lunar y probabilidad de precipitación.
+	
+	\item \textbf{government\_alerts}: Arreglo que almacena alertas oficiales emitidas por entidades gubernamentales relacionadas con condiciones meteorológicas o eventos climáticos.
+\end{itemize}
+
+\paragraph{Colección: WeatherAlertConfigs}
+
+Almacena la configuración de reglas de alerta meteorológica asociadas a un sistema difuso específico. Entidad nueva en el sistema Hydroespinaca versión dos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{./src/img/modelos/weather_alert_configs.png} 
+	\caption{Estructura de la colección WeatherAlertConfigs del Weather Service.}
+	\label{fig:weather_alert_configs_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la configuración de alertas.
+	
+	\item \textbf{fuzzy\_system\_id}: Identificador del sistema difuso al que pertenece la configuración.
+	
+	\item \textbf{fuzzy\_system\_name}: Nombre descriptivo del sistema difuso asociado.
+	
+	\item \textbf{is\_active}: Valor booleano que indica si la configuración de alertas se encuentra activa.
+	
+	\item \textbf{max\_forecast\_days}: Número máximo de días del pronóstico que serán evaluados para generar alertas.
+	
+	\item \textbf{allow\_duplicate\_alerts}: Valor booleano que determina si el sistema permite generar alertas duplicadas para una misma condición.
+	
+	\item \textbf{alerts}: Arreglo de configuraciones de alerta. Cada elemento define el tipo de alerta, el valor umbral, el operador de comparación, la recomendación asociada y si la alerta está habilitada.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación del documento.
+	
+	\item \textbf{updated\_at}: Fecha y hora de la última actualización del documento.
+	
+	\item \textbf{created\_by}: Identificador del usuario o sistema que creó la configuración.
+	
+	\item \textbf{updated\_by}: Identificador del usuario o sistema que realizó la última modificación.
+\end{itemize}
+
+\paragraph{Colección: WeatherAlerts}
+
+Almacena las alertas meteorológicas generadas por el sistema, junto con su severidad, recomendación y usuarios notificados. Entidad nueva en el sistema Hydroespinaca versión dos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/weather_alerts.png} 
+	\caption{Estructura de la colección WeatherAlerts del Weather Service.}
+	\label{fig:weather_alerts_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la alerta meteorológica.
+	
+	\item \textbf{fuzzy\_system\_id}: Identificador del sistema difuso que originó la alerta.
+	
+	\item \textbf{title}: Título de la alerta, utilizado para resumir el evento detectado.
+	
+	\item \textbf{message}: Mensaje descriptivo de la alerta generado por el sistema.
+	
+	\item \textbf{recommendation}: Recomendación asociada a la alerta, orientada a la toma de decisiones o acciones preventivas.
+	
+	\item \textbf{severity}: Nivel de severidad de la alerta, utilizado para clasificar su importancia o urgencia.
+	
+	\item \textbf{alert\_type}: Tipo de alerta generada según la condición meteorológica evaluada.
+	
+	\item \textbf{forecast\_datetime}: Fecha y hora del pronóstico que originó la alerta.
+	
+	\item \textbf{forecast\_value}: Valor numérico del pronóstico que activó la condición de alerta.
+	
+	\item \textbf{government\_alert}: Valor booleano que indica si la alerta está relacionada con una alerta gubernamental oficial.
+	
+	\item \textbf{notified\_users}: Arreglo con el registro de usuarios notificados. Cada elemento incluye el identificador del usuario, los canales utilizados para el envío, la fecha de envío y si la alerta fue leída.
+	
+	\item \textbf{created\_at}: Fecha y hora en la que la alerta fue creada en el sistema.
+\end{itemize}
+
+\paragraph{Colección: AlertDeliveryLog}
+
+Registra el historial de envío de alertas meteorológicas a los usuarios, permitiendo llevar trazabilidad de las notificaciones enviadas, esta información mas compacta que la colección anterior es usada principalmente en la verificación de duplicación de alertas, además la colección pertenece a un TSC (time series collection) de mongo para minimizar su impacto en espacio de base de datos y mejorar su eficiencia de lectura. La información concreta del time series es: timeField=sentAt, metaField=fuzzySystemId, granularity=hours.
+Entidad nueva en el sistema Hydroespinaca versión dos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/alert_delivery_log.png} 
+	\caption{Estructura de la colección AlertDeliveryLog del Weather Service.}
+	\label{fig:alert_delivery_log_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del registro de envío.
+	
+	\item \textbf{userId}: Identificador del usuario al que se envió la alerta.
+	
+	\item \textbf{fuzzySystemId}: Identificador del sistema difuso relacionado con la alerta enviada.
+	
+	\item \textbf{alertType}: Tipo de alerta que fue notificada al usuario.
+	
+	\item \textbf{forecastDate}: Fecha del pronóstico asociada a la alerta enviada.
+	
+	\item \textbf{sentAt}: Fecha y hora en la que la notificación fue enviada.
+\end{itemize}
+
+\subsubsection{Chatbot Service}
+
+\paragraph{Colección: ChatSessions}
+
+La colección \texttt{ChatSessions} almacena las sesiones de conversación entre los usuarios y el chatbot, incluyendo el historial de mensajes, su estado y metadatos de seguimiento. Entidad nueva en el sistema Hydroespinaca versión dos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/chat_sessions.png} 
+	\caption{Estructura de la colección ChatSessions del Chatbot Service.}
+	\label{fig:chat_sessions_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la sesión de chat.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación de la sesión.
+	
+	\item \textbf{is\_archived}: Valor booleano que indica si la sesión ha sido archivada.
+	
+	\item \textbf{messages}: Arreglo que almacena los mensajes intercambiados en la sesión. Cada elemento incluye el contenido del mensaje, el rol del emisor, la marca de tiempo y la cantidad de tokens utilizados, si aplica.
+	
+	\item \textbf{title}: Título descriptivo de la sesión de chat.
+	
+	\item \textbf{updated\_at}: Fecha y hora de la última actualización de la sesión.
+	
+	\item \textbf{user\_id}: Identificador del usuario propietario de la sesión.
+\end{itemize}
+
+\paragraph{Colección: KnowledgeChunks}
+
+Almacena fragmentos de conocimiento procesados por el chatbot para tareas de búsqueda semántica, recuperación de contexto y soporte a respuestas generadas. Entidad nueva en el sistema Hydroespinaca versión dos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/knowledge_chunks.png} 
+	\caption{Estructura de la colección KnowledgeChunks del Chatbot Service.}
+	\label{fig:knowledge_chunks_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del fragmento de conocimiento.
+	
+	\item \textbf{content}: Contenido textual del fragmento almacenado.
+	
+	\item \textbf{source\_id}: Identificador de la fuente original de la cual proviene el contenido.
+	
+	\item \textbf{source\_type}: Tipo de fuente del contenido, por ejemplo documento, registro u otra fuente estructurada.
+	
+	\item \textbf{version}: Número de versión del fragmento, útil para el control de cambios y actualizaciones.
+	
+	\item \textbf{embedding}: Vector numérico asociado al contenido, utilizado para búsquedas semánticas y comparación de similitud.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación del fragmento.
+	
+	\item \textbf{updated\_at}: Fecha y hora de la última actualización del fragmento.
+\end{itemize}
+
+\subsubsection{Notifications Service}
+
+\paragraph{Colección: NotificationGroups}
+
+Almacena grupos de destinatarios que pueden ser utilizados para el envío organizado de notificaciones a distintos perfiles dentro del sistema. Se mantiene igual que en la primera versión de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/notification_groups.png} 
+	\caption{Estructura de la colección NotificationGroups del Notifications Service.}
+	\label{fig:notification_groups_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del grupo de notificación dentro de la base de datos.
+	
+	\item \textbf{groupName}: Nombre del grupo de notificación. Permite identificar de forma clara el conjunto de destinatarios.
+	
+	\item \textbf{description}: Descripción general del grupo y su propósito dentro del sistema.
+	
+	\item \textbf{recipients}: Arreglo de destinatarios asociados al grupo. Cada elemento contiene el correo electrónico del destinatario, el tipo de usuario o perfil al que pertenece, y un valor booleano que indica si se encuentra activo.
+	
+	\item \textbf{createdAt}: Fecha y hora de creación del grupo.
+	
+	\item \textbf{updatedAt}: Fecha y hora de la última actualización del grupo.
+\end{itemize}
+
+\paragraph{Colección: NotificationLog}
+
+Registra el historial de notificaciones enviadas por el sistema, incluyendo el canal utilizado, el proveedor y el estado de entrega. Entidad modificada para Hydroespinaca versión dos, se le agrega la posibilidad de conocer el canal de comunicación por el cual fue entregado esa notificación.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{./src/img/modelos/notification_log.png} 
+	\caption{Estructura de la colección NotificationLog del Notifications Service.}
+	\label{fig:notification_log_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del registro de notificación.
+	
+	\item \textbf{user\_id}: Identificador del usuario destinatario de la notificación.
+	
+	\item \textbf{title}: Título de la notificación enviada.
+	
+	\item \textbf{template\_key}: Clave de la plantilla utilizada para generar el contenido de la notificación.
+	
+	\item \textbf{channel}: Canal por el cual se envió la notificación, por ejemplo correo electrónico, push u otro medio configurado.
+	
+	\item \textbf{provider}: Nombre del proveedor o servicio externo utilizado para realizar el envío.
+	
+	\item \textbf{status}: Estado actual de la notificación, útil para verificar si fue enviada, entregada o fallida.
+	
+	\item \textbf{correlation\_id}: Identificador de correlación utilizado para rastrear la operación entre componentes del sistema.
+	
+	\item \textbf{provider\_message\_id}: Identificador retornado por el proveedor de notificaciones. Puede ser \texttt{null} si no fue generado o no aplica.
+	
+	\item \textbf{error}: Mensaje de error asociado al envío, en caso de fallo. Puede ser \texttt{null} cuando no existe error.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación del registro.
+	
+	\item \textbf{updated\_at}: Fecha y hora de la última actualización del registro.
+\end{itemize}
+
+\paragraph{Colección: Idempotency}
+
+Permite el seguimiento conjunto con al colección NotificationLog para saber si el proveedor de servicios fue capaz de enviar el correo o debe seleccionarse otro proveedor. Entidad igual que en la primera versión.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{./src/img/modelos/idempotency.png} 
+	\caption{Estructura de la colección PushSubscriptions del Notifications Service.}
+	\label{fig:idempotency_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la entidad.
+	
+	\item \textbf{key}:clave interna de la plantilla usada.
+	
+	\item \textbf{CorrelationId}:  Identificador de correlación utilizado para rastrear la operación entre componentes del sistema.
+	
+	\item \textbf{Status}: Estado actual de la notificación, útil para verificar si fue enviada, entregada o fallida y debe ser cambiada a otro proveedor.
+	
+	\item \textbf{ResponseJson}: Respuesta en Json que internamente se interpreta para saber si la entidad registrada en NotificationLog tiene un estado exitoso, si fue un error no solucionable o si se utiliza el proveedor fallback.
+	
+	\item \textbf{CreatedAt}:Objeto de fecha precisa que permite conocer cuando fue creada la entidad de seguimiento.
+	
+	\item \textbf{ExpiresAt}: Objeto con fecha precisa que permite conocer cuando se expira la entidad de seguimiento, útil si no ha sido solucionada para no sobrecargar el sistema. 
+
+\end{itemize}
+
+\paragraph{Colección: NotificationPreferences}
+
+Almacena las preferencias de notificación configuradas por cada usuario, incluyendo canales habilitados, resúmenes diarios, horas de silencio y suscripciones a alertas meteorológicas. Entidad nueva para la versión dos de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/notification_preferences.png} 
+	\caption{Estructura de la colección NotificationPreferences del Notifications Service.}
+	\label{fig:notification_preferences_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la configuración de preferencias.
+	
+	\item \textbf{user\_id}: Identificador del usuario propietario de la configuración.
+	
+	\item \textbf{channels}: Arreglo de canales configurados por el usuario. Cada elemento incluye el nombre del canal, si está habilitado y el destino asociado, que puede ser \texttt{null} para notificaciones push pero no para correo o WhatsApp.
+	
+	\item \textbf{daily\_summary}: Objeto que define la configuración del resumen diario. Incluye si está habilitado, la hora y minuto de envío, los canales seleccionados y opciones para incluir promedios de sensores, reglas difusas, tiempo de operación de actuadores y pronóstico meteorológico.
+	
+	\item \textbf{quiet\_hours}: Objeto que define el periodo de silencio para evitar notificaciones. Incluye si está habilitado, la hora de inicio y la hora de finalización.
+	
+	\item \textbf{weather\_alerts\_subscription}: Objeto que almacena la suscripción del usuario a alertas meteorológicas. Incluye si está habilitada, los tipos de alerta y un identificador de sistema difuso, que en la imagen aparece como \texttt{null}.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación de la configuración.
+	
+	\item \textbf{updated\_at}: Fecha y hora de la última actualización de la configuración.
+\end{itemize}
+
+\paragraph{Colección: PushSubscriptions}
+
+Almacena los dispositivos o clientes registrados para recibir notificaciones push por parte del sistema. Entidad nueva para la versión dos de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\textwidth]{./src/img/modelos/push_subscriptions.png} 
+	\caption{Estructura de la colección PushSubscriptions del Notifications Service.}
+	\label{fig:push_subscriptions_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la suscripción push.
+	
+	\item \textbf{user\_id}: Identificador del usuario al que pertenece la suscripción.
+	
+	\item \textbf{token}: Token del dispositivo o cliente utilizado para el envío de notificaciones push.
+	
+	\item \textbf{platform}: Plataforma asociada al dispositivo o cliente, como navegador, sistema operativo o servicio de mensajería push.
+	
+	\item \textbf{device\_name}: Nombre descriptivo del dispositivo registrado.
+	
+	\item \textbf{is\_active}: Valor booleano que indica si la suscripción se encuentra activa.
+	
+	\item \textbf{failure\_count}: Contador de fallos acumulados en los intentos de envío a esa suscripción. con más de 3 fallos el sistema desactiva esa suscripción push hasta que el usuario vuelva a configurarla. 
+	
+	\item \textbf{last\_used\_at}: Fecha y hora del último uso registrado de la suscripción.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación del registro.
+\end{itemize}
+
+\subsubsection{Fuzzy Service}
+
+\paragraph{Colección: FuzzySystems}
+
+Almacena la definición general de los sistemas difusos configurados en la plataforma, incluyendo sus operadores, variables asociadas y reglas vinculadas. Se mantiene la estructura usada en la primera versión de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{./src/img/modelos/fuzzy_systems.png} 
+	\caption{Estructura de la colección FuzzySystems del Fuzzy Service.}
+	\label{fig:fuzzy_systems_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del sistema difuso.
+	
+	\item \textbf{name}: Nombre del sistema difuso, utilizado para su identificación dentro de la plataforma.
+	
+	\item \textbf{status}: Estado actual del sistema, útil para determinar si se encuentra activo o inactivo.
+	
+	\item \textbf{defuzzification\_method}: Método de desdifusificación empleado por el sistema para convertir resultados difusos en valores concretos.
+	
+	\item \textbf{operators}: Objeto que almacena los operadores lógicos configurados para el sistema, incluyendo las operaciones \texttt{and}, \texttt{or} y \texttt{not}.
+	
+	\item \textbf{input\_variable\_ids}: Arreglo de identificadores de las variables de entrada utilizadas por el sistema difuso.
+	
+	\item \textbf{output\_variable\_ids}: Arreglo de identificadores de las variables de salida generadas por el sistema.
+	
+	\item \textbf{rule\_ids}: Arreglo de identificadores de las reglas asociadas al sistema difuso.
+	
+	\item \textbf{created\_by}: Identificador del usuario que creó el sistema.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación del sistema.
+	
+	\item \textbf{updated\_at}: Fecha y hora de la última actualización del sistema.
+\end{itemize}
+
+\paragraph{Colección: FuzzyVariables}
+
+Almacena las variables utilizadas dentro de los sistemas difusos, tanto de entrada como de salida, junto con sus parámetros de fuzzificación y su universo de discurso. se mantiene la estructura trabajada en la primera versión de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/fuuzzy_variables.png} 
+	\caption{Estructura de la colección FuzzyVariables del Fuzzy Service.}
+	\label{fig:fuzzy_variables_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la variable difusa.
+	
+	\item \textbf{name}: Nombre descriptivo de la variable.
+	
+	\item \textbf{variable\_type}: Tipo de variable dentro del sistema difuso, por ejemplo entrada o salida.
+	
+	\item \textbf{reference\_code}: Código de referencia utilizado para identificar la variable en reglas, evaluaciones u otros procesos internos.
+	
+	\item \textbf{description}: Descripción textual de la variable y su propósito.
+	
+	\item \textbf{defuzzification\_threshold}: Umbral utilizado durante el proceso de desdifusificación.
+	
+	\item \textbf{terms}: Arreglo de identificadores o referencias a los términos difusos asociados a la variable.
+	
+	\item \textbf{actuator\_type}: Tipo de actuador relacionado con la variable de salida. Puede ser \texttt{null} cuando no aplica.
+	
+	\item \textbf{universe\_min}: Valor mínimo del universo de discurso de la variable.
+	
+	\item \textbf{universe\_max}: Valor máximo del universo de discurso de la variable.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación del documento.
+	
+	\item \textbf{updated\_at}: Fecha y hora de la última actualización del documento.
+\end{itemize}
+
+\paragraph{Colección: FuzzyTerms}
+
+Almacena los términos lingüísticos asociados a una variable difusa, junto con la función de membresía que los define. Se mantiene la estructura usada para Hydroespinaca primera versión.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/fuzzy_terms.png} 
+	\caption{Estructura de la colección FuzzyTerms del Fuzzy Service.}
+	\label{fig:fuzzy_terms_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del término difuso.
+	
+	\item \textbf{variable\_id}: Identificador de la variable difusa a la que pertenece el término.
+	
+	\item \textbf{label}: Etiqueta o nombre lingüístico del término, como por ejemplo bajo, medio o alto.
+	
+	\item \textbf{membership\_function}: Objeto que describe la función de membresía del término. Incluye el tipo de función, sus parámetros y los límites mínimo y máximo del universo considerado.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación del término.
+	
+	\item \textbf{updated\_at}: Fecha y hora de la última actualización del término.
+\end{itemize}
+
+\paragraph{Colección: FuzzyRules}
+
+La colección \texttt{FuzzyRules} almacena las reglas de inferencia de cada sistema difuso, incluyendo sus condiciones, conectores lógicos y consecuencias. Se mantiene la estructura usada para Hydroespinaca primera versión.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/fuzzy_rules.png} 
+	\caption{Estructura de la colección FuzzyRules del Fuzzy Service.}
+	\label{fig:fuzzy_rules_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la regla difusa.
+	
+	\item \textbf{system\_id}: Identificador del sistema difuso al que pertenece la regla.
+	
+	\item \textbf{name}: Nombre de la regla, utilizado para su identificación.
+	
+	\item \textbf{description}: Descripción textual de la lógica representada por la regla.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación de la regla.
+	
+	\item \textbf{conditions}: Arreglo de condiciones que deben evaluarse para activar la regla. Cada condición incluye la variable, el operador y el valor de comparación.
+	
+	\item \textbf{connectors}: Arreglo de conectores lógicos que relacionan las condiciones de la regla.
+	
+	\item \textbf{consequents}: Arreglo de consecuencias generadas cuando la regla se activa. Cada consecuencia incluye la variable afectada, el método de agregación y los términos resultantes.
+\end{itemize}
+
+\paragraph{Colección: FuzzyEvaluations}
+
+Almacena el historial de evaluaciones ejecutadas por los sistemas difusos, junto con las entradas utilizadas y las reglas activadas.  Se mantiene la estructura usada para Hydroespinaca primera versión.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/fuzzy_evaluations.png} 
+	\caption{Estructura de la colección FuzzyEvaluations del Fuzzy Service.}
+	\label{fig:fuzzy_evaluations_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la evaluación difusa.
+	
+	\item \textbf{system\_id}: Identificador del sistema difuso que ejecutó la evaluación.
+	
+	\item \textbf{timestamp}: Fecha y hora en la que se realizó la evaluación.
+	
+	\item \textbf{inputs}: Arreglo de entradas utilizadas durante la evaluación. Cada elemento incluye el identificador del sensor y el valor recibido.
+	
+	\item \textbf{activated\_rules}: Arreglo de reglas activadas durante la evaluación. Cada elemento incluye el identificador de la regla, su fuerza de activación y los valores de salida calculados.
+\end{itemize}
+
+
+\subsubsection{Sensor Service}
+
+\paragraph{Colección: Variables}
+
+Almacena la definición de las variables físicas o lógicas que pueden ser medidas por sensores y utilizadas por otros servicios del sistema.  Se mantiene la estructura usada para Hydroespinaca primera versión.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/variables.png} 
+	\caption{Estructura de la colección Variables del Sensor Service.}
+	\label{fig:variables_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la variable.
+	
+	\item \textbf{code}: Código único de referencia de la variable.
+	
+	\item \textbf{name}: Nombre descriptivo de la variable.
+	
+	\item \textbf{type}: Tipo de variable registrada.
+	
+	\item \textbf{unit}: Unidad de medida asociada a la variable.
+	
+	\item \textbf{description}: Descripción de la variable y su significado dentro del sistema.
+	
+	\item \textbf{regulationType}: Tipo de regulación asociado a la variable.
+	
+	\item \textbf{optimalMin}: Valor mínimo considerado óptimo para la variable.
+	
+	\item \textbf{optimalMax}: Valor máximo considerado óptimo para la variable.
+	
+	\item \textbf{physicalMin}: Valor físico mínimo permitido o esperado para la variable.
+	
+	\item \textbf{physicalMax}: Valor físico máximo permitido o esperado para la variable.
+	
+	\item \textbf{lastModified}: Fecha y hora de la última modificación del registro.
+\end{itemize}
+
+\paragraph{Colección: Esp32Nodes}
+
+La colección \texttt{Esp32Nodes} almacena la información de los nodos ESP32 registrados en la plataforma, incluyendo su ubicación, estado y datos básicos de funcionamiento. Se mantiene la estructura usada para Hydroespinaca primera versión.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/esp32_nodes.png} 
+	\caption{Estructura de la colección Esp32Nodes del Sensor Service.}
+	\label{fig:esp32_nodes_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del nodo ESP32.
+	
+	\item \textbf{name}: Nombre asignado al nodo.
+	
+	\item \textbf{location}: Ubicación física o lógica del nodo dentro del sistema.
+	
+	\item \textbf{status}: Estado actual del nodo.
+	
+	\item \textbf{freeHeap}: Memoria RAM disponible en el dispositivo, expresada en bytes.
+	
+	\item \textbf{uptime}: Tiempo acumulado de actividad del nodo, expresado en milisegundos.
+	
+	\item \textbf{lastSeen}: Fecha y hora de la última comunicación registrada con el nodo.
+\end{itemize}
+
+\paragraph{Colección: Sensors}
+
+Almacena la configuración de los sensores conectados al sistema, incluyendo su identificación física, nodo asociado, frecuencia de muestreo y variables observadas. Se mantiene la estructura usada para Hydroespinaca primera versión.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/sensors.png} 
+	\caption{Estructura de la colección Sensors del Sensor Service.}
+	\label{fig:sensors_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del sensor.
+	
+	\item \textbf{code}: Código único del sensor dentro del sistema.
+	
+	\item \textbf{physicalId}: Identificador físico del sensor o del componente en hardware.
+	
+	\item \textbf{esp32Id}: Identificador del nodo ESP32 al que se encuentra asociado el sensor.
+	
+	\item \textbf{location}: Ubicación del sensor.
+	
+	\item \textbf{samplingFrequency}: Frecuencia de muestreo configurada para el sensor.
+	
+	\item \textbf{variables}: Arreglo con los códigos de las variables medidas por el sensor.
+	
+	\item \textbf{status}: Estado actual del sensor.
+	
+	\item \textbf{allowMissing}: Valor booleano que indica si el sistema tolera lecturas faltantes para ese sensor.
+	
+	\item \textbf{createdAt}: Fecha y hora de creación del registro del sensor.
+\end{itemize}
+
+\paragraph{Colección: Readings}
+
+Almacena las lecturas individuales capturadas por los sensores del sistema.
+Se modifica la colección para gestionarse con TSC mediante los siguientes términos: timeField: timestamp, metaField: sensorCode. La estructura usada para Hydroespinaca primera versión se mantiene igual.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/readings.png} 
+	\caption{Estructura de la colección Readings del Sensor Service.}
+	\label{fig:readings_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la lectura.
+	
+	\item \textbf{sensorCode}: Código del sensor que generó la lectura.
+	
+	\item \textbf{timestamp}: Fecha y hora en la que se registró la lectura.
+	
+	\item \textbf{value}: Valor numérico medido.
+	
+	\item \textbf{variableCode}: Código de la variable asociada a la lectura.
+\end{itemize}
+
+\paragraph{Colección: Aggregates}
+
+La colección \texttt{Aggregates} almacena datos agregados de lecturas de sensores, útiles para análisis, monitoreo y consultas históricas resumidas. Se modifica la colección para gestionarse con TSC mediante los siguientes términos: timeField: timestamp, metaField: variableCode. La estructura usada para Hydroespinaca primera versión se mantiene igual.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/aggregates.png} 
+	\caption{Estructura de la colección Aggregates del Sensor Service.}
+	\label{fig:aggregates_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del registro agregado.
+	
+	\item \textbf{sensorCode}: Código del sensor al que pertenecen los datos agregados.
+	
+	\item \textbf{variableCode}: Código de la variable medida.
+	
+	\item \textbf{min}: Valor mínimo registrado en el intervalo agregado.
+	
+	\item \textbf{max}: Valor máximo registrado en el intervalo agregado.
+	
+	\item \textbf{avg}: Valor promedio calculado para el intervalo agregado.
+	
+	\item \textbf{count}: Cantidad de lecturas consideradas en la agregación.
+	
+	\item \textbf{timestamp}: Fecha y hora asociada al bloque de agregación.
+\end{itemize}
+
+\paragraph{Colección: SensorAlerts}
+
+Almacena alertas generadas a partir de valores anómalos o condiciones críticas detectadas en las lecturas de sensores. Se mantiene la estructura usada para Hydroespinaca primera versión.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/sensor_alerts.png} 
+	\caption{Estructura de la colección SensorAlerts del Sensor Service.}
+	\label{fig:sensor_alerts_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la alerta de sensor.
+	
+	\item \textbf{acknowledged}: Valor booleano que indica si la alerta fue reconocida por un usuario o proceso.
+	
+	\item \textbf{emailSentAt}: Fecha y hora en la que se envió la notificación por correo electrónico. Puede ser \texttt{null}.
+	
+	\item \textbf{lastSeen}: Fecha y hora de la última vez que la alerta fue observada o actualizada.
+	
+	\item \textbf{latestValue}: Último valor registrado relacionado con la alerta. Puede ser \texttt{null}.
+	
+	\item \textbf{message}: Mensaje descriptivo de la alerta.
+	
+	\item \textbf{resolvedAt}: Fecha y hora de resolución de la alerta. Puede ser \texttt{null}.
+	
+	\item \textbf{timestamp}: Fecha y hora en la que se generó la alerta.
+	
+	\item \textbf{value}: Valor numérico que originó la alerta.
+	
+	\item \textbf{variableCode}: Código de la variable involucrada en la alerta.
+\end{itemize}
+
+\paragraph{Colección: Esp32Alerts}
+
+Almacena alertas relacionadas con el estado o comportamiento de los nodos ESP32 registrados en el sistema. Se mantiene la estructura usada para Hydroespinaca primera versión.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/esp32_alerts.png} 
+	\caption{Estructura de la colección Esp32Alerts del Sensor Service.}
+	\label{fig:esp32_alerts_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la alerta del nodo ESP32.
+	
+	\item \textbf{esp32Id}: Identificador del nodo ESP32 asociado a la alerta.
+	
+	\item \textbf{message}: Mensaje descriptivo del evento o problema detectado.
+	
+	\item \textbf{timestamp}: Fecha y hora de creación de la alerta.
+	
+	\item \textbf{acknowledged}: Valor booleano que indica si la alerta fue reconocida.
+	
+	\item \textbf{emailSentAt}: Fecha y hora de envío del correo de notificación.
+	
+	\item \textbf{resolvedAt}: Fecha y hora de resolución de la alerta. Puede ser \texttt{null}.
+\end{itemize}
+
+
+\subsubsection{Actuator Service}
+
+\paragraph{Colección: Actuators}
+
+Almacena la configuración de los actuadores registrados en el sistema, junto con su modo de operación, estado y consumo energético estimado. Se modificó la estructura con respecto de la usada en la primera versión de Hydroespinaca para incluir un campo que permitiera conocer el promedio de consumo en watts del actuador.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/actuators.png} 
+	\caption{Estructura de la colección Actuators del Actuator Service.}
+	\label{fig:actuators_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del actuador.
+	
+	\item \textbf{Code}: Código único del actuador.
+	
+	\item \textbf{PhysicalId}: Identificador físico del actuador en hardware.
+	
+	\item \textbf{Esp32Id}: Identificador del nodo ESP32 al que se encuentra asociado.
+	
+	\item \textbf{Type}: Tipo de actuador.
+	
+	\item \textbf{Mode}: Modo de operación configurado para el actuador.
+	
+	\item \textbf{Status}: Estado actual del actuador.
+	
+	\item \textbf{Location}: Ubicación del actuador.
+	
+	\item \textbf{Pin}: Pin o puerto utilizado para su conexión o control.
+	
+	\item \textbf{power\_consumption\_watts}: Consumo energético estimado del actuador en watts.
+	
+	\item \textbf{CreatedAt}: Fecha y hora de creación del registro.
+\end{itemize}
+
+\paragraph{Colección: ActuatorCooldowns}
+
+Almacena periodos de enfriamiento o bloqueo temporal aplicados a los actuadores para evitar activaciones consecutivas no deseadas. Se mantiene la estructura usada para la primera versión de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/actuator_cooldowns.png} 
+	\caption{Estructura de la colección ActuatorCooldowns del Actuator Service.}
+	\label{fig:actuator_cooldowns_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del registro de cooldown.
+	
+	\item \textbf{actuator\_id}: Identificador del actuador al que se aplica el periodo de enfriamiento.
+	
+	\item \textbf{is\_active}: Valor booleano que indica si el cooldown se encuentra actualmente activo.
+	
+	\item \textbf{reason}: Motivo por el cual se activó el cooldown.
+	
+	\item \textbf{started\_at}: Fecha y hora de inicio del periodo de cooldown.
+	
+	\item \textbf{expires\_at}: Fecha y hora en la que finaliza el cooldown.
+\end{itemize}
+
+\paragraph{Colección: InternalRoutines}
+
+La colección \texttt{InternalRoutines} almacena rutinas automáticas programadas para ejecutarse sobre actuadores o variables de salida del sistema en caso de no poder ser mandadas por el servicio de lógica difusa o cuando se requiera volver los actuadores a su estado apagado. Se mantiene la estructura usada para la primera versión de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/internal_routines.png} 
+	\caption{Estructura de la colección InternalRoutines del Actuator Service.}
+	\label{fig:internal_routines_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único de la rutina interna.
+	
+	\item \textbf{esp32\_id}: Identificador del nodo ESP32 sobre el cual se ejecuta la rutina.
+	
+	\item \textbf{name}: Nombre descriptivo de la rutina.
+	
+	\item \textbf{description}: Descripción funcional de la rutina.
+	
+	\item \textbf{interval}: Expresión de intervalo o programación utilizada para ejecutar la rutina, por ejemplo una expresión cron.
+	
+	\item \textbf{is\_active}: Valor booleano que indica si la rutina está habilitada.
+	
+	\item \textbf{steps}: Arreglo de pasos que componen la rutina. Cada paso incluye la variable de salida objetivo, el modo de operación, la duración, el ciclo de trabajo y la potencia, cuando aplica.
+	
+	\item \textbf{created\_at}: Fecha y hora de creación de la rutina.
+	
+	\item \textbf{updated\_at}: Fecha y hora de la última actualización de la rutina.
+\end{itemize}
+
+\paragraph{Colección: RoutineCommands}
+
+La colección \texttt{RoutineCommands} almacena los comandos generados o ejecutados a partir de rutinas internas sobre actuadores del sistema según sea recibido desde el sistema de lógica difusa. Se mantiene la estructura usada para la primera versión de Hydroespinaca.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./src/img/modelos/routine_commands.png} 
+	\caption{Estructura de la colección RoutineCommands del Actuator Service.}
+	\label{fig:routine_commands_entity}
+\end{figure}
+
+\textbf{Descripción de los campos:}
+
+\begin{itemize}
+	\item \textbf{\_id}: Identificador único del comando de rutina.
+	
+	\item \textbf{CommandId}: Identificador del comando generado por la rutina.
+	
+	\item \textbf{Esp32Id}: Identificador del nodo ESP32 al que se dirige el comando.
+	
+	\item \textbf{ActuatorCode}: Código del actuador involucrado.
+	
+	\item \textbf{StatusGeneral}: Estado general del comando o de su ejecución.
+	
+	\item \textbf{TotalDurationSeconds}: Duración total de ejecución del comando en segundos. Puede ser \texttt{null}.
+	
+	\item \textbf{CreatedAt}: Fecha y hora de creación del comando.
+	
+	\item \textbf{ExtendedAt}: Fecha y hora en que el comando fue extendido. Puede ser \texttt{null}.
+	
+	\item \textbf{FinishedAt}: Fecha y hora en que el comando finalizó. Puede ser \texttt{null}.
+\end{itemize}

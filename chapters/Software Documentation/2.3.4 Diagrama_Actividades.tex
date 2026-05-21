@@ -1,0 +1,245 @@
+Para describir el flujo de trabajo y las decisiones lógicas que ocurren durante la operación de las principales funcionalidades del sistema Hydroespinaca se escogen los diagramas de actividad, en estos diagramas no se profundiza en el flujo de comunicación sino en entender de manera concisa como actuá el sistema operativamente gracias a el uso de puntos de decisión, bifurcaciones, convergencias y procesos secuenciales que muestran una actividad puntual permitiendo entender con éxito y comodidad como la lógica de negocio se implementa. Así como fue en los diagramas de secuencia se mantiene la referencia reiterada a las actividades de autenticación en procesos mutables y no mutables para mejor comprensión, además también se especifican algunas referencias a actividades descritas en otros diagramas para acortar así la extensión del diagrama y evitar repeticiones. De la misma forma que se sustentó en los diagramas de secuencia solo se incluirán nuevamente los diagramas de autenticación que se usaron en la primera versión de Hydroespinaca pero los demás pueden ser consultados en el primer libro y mantienen valides en esta versión del software.
+
+\subsubsection{Autenticación en Procesos Mutables}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/autenticacion_procesos_mutables.png}
+	\caption{Diagrama de secuencia: autenticación en procesos mutables. Fuente: Elaboración propia.}
+	\label{fig:act_autenticacion_mutables}
+\end{figure}
+
+\subsubsection{Autenticación en Procesos No Mutables}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/autenticacion_procesos_no_mutables.png}
+	\caption{Diagrama de secuencia: autenticación en procesos no mutables. Fuente: Elaboración propia.}
+	\label{fig:act_autenticacion_no_mutables}
+\end{figure}
+
+\subsubsection{Registro de Consumo de Recursos}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/registro_consumo.png}
+	\caption{Diagrama de secuencia: Registro de Consumo de Recursos. Fuente: Elaboración propia.}
+	\label{fig:act_registro_consumo}
+\end{figure}
+
+\subsubsection{Registro de Costos de Servicios}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/registro_costos_servicios.png}
+	\caption{Diagrama de secuencia: Registro de Costos de Servicios. Fuente: Elaboración propia.}
+	\label{fig:act_registro_costo}
+\end{figure}
+
+\subsubsection{Registro de un Ciclo de Producción}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/registro_produccion.png}
+	\caption{Diagrama de secuencia: Registro de un Ciclo de Producción. Fuente: Elaboración propia.}
+	\label{fig:act_registro_ciclo_produccion}
+\end{figure}
+
+\subsubsection{Cálculo de rentabilidad en un Ciclo Productivo}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/calculo_rentabilidad.png}
+	\caption{Diagrama de secuencia: Cálculo de rentabilidad en un Ciclo Productivo. Fuente: Elaboración propia.}
+	\label{fig:act_calculo_rentabilidad}
+\end{figure}
+
+\subsubsection{Consulta del Clima Actual y el Pronóstico}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/consulta_clima.png}
+	\caption{Diagrama de secuencia: Consulta del Clima Actual y el Pronóstico. Fuente: Elaboración propia.}
+	\label{fig:act_consulta_clima}
+\end{figure}
+
+\subsubsection{Consulta y Lectura de Alertas del Usuario}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/consultas_alertas .png}
+	\caption{Diagrama de secuencia: Consulta y Lectura de Alertas del Usuario. Fuente: Elaboración propia.}
+	\label{fig:act_consulta_alertas}
+\end{figure}
+
+\subsubsection{Configuración de Umbrales de Alertas Climáticas}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_actividades/configuración_umbrales_alertas.png}
+	\caption{Diagrama de secuencia: Configuración de Umbrales de Alertas Climáticas. Fuente: Elaboración propia.}
+	\label{fig:act_config_umbrales}
+\end{figure}
+
+\subsubsection{Evaluación Automática de Alertas Climáticas}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_actividades/evaluacion_alertas_climaticas.png}
+	\caption{Diagrama de secuencia: Evaluación Automática de Alertas Climáticas. Fuente: Elaboración propia.}
+	\label{fig:act_evaluacion_alertas}
+\end{figure}
+
+\subsubsection{Actualización de Preferencias Sobre Las Notificaciones del Usuario}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_actividades/actualizacion_preferencias_notificacion.png}
+	\caption{Diagrama de secuencia: Actualización de Preferencias Sobre Las Notificaciones del Usuario. Fuente: Elaboración propia.}
+	\label{fig:act_actualizacion_preferencias}
+\end{figure}
+
+\subsubsection{Registro de Suscripciones Push Para Navegadores o Móviles}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_actividades/gestion_suscripciones_push.png}
+	\caption{Diagrama de secuencia: Registro de Suscripciones Push Para Navegadores o Móviles. Fuente: Elaboración propia.}
+	\label{fig:act_suscripciones_push}
+\end{figure}
+
+
+\subsubsection{Envío de Notificación Multicanal}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_actividades/notificacion_multicanal.png}
+	\caption{Diagrama de secuencia: Envío de Notificación Multicanal. Fuente: Elaboración propia.}
+	\label{fig:act_notificacion_multicanal}
+\end{figure}
+
+\subsubsection{Gestión de Sesiones de Chat}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{./src/img/modelado_uml/diagramas_actividades/gestion_sesiones_chat.png}
+	\caption{Diagrama de secuencia: Gestión de Sesiones de Chat. Fuente: Elaboración propia.}
+	\label{fig:act_gestion_chat}
+\end{figure}
+
+\subsubsection{Envío de mensajes a Gemini}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/envio_mensaje_gemini.png}
+	\caption{Diagrama de secuencia: Envío de mensajes a Gemini. Fuente: Elaboración propia.}
+	\label{fig:act_envio_gemini}
+\end{figure}
+
+\subsubsection{Reindexación manual de la base de conocimientos RAG}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/reindexacion_manual_de_conocimiento.png}
+	\caption{Diagrama de secuencia: Reindexación manual de la base de conocimientos RAG. Fuente: Elaboración propia.}
+	\label{fig:act_reindexacion_manual}
+\end{figure}
+
+\subsubsection{Sincronización Interna de Base de Conocimiento RAG}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/sincronización_base_conocimiento.png}
+	\caption{Diagrama de secuencia: Sincronización Interna de Base de Conocimiento RAG. Fuente: Elaboración propia.}
+	\label{fig:act_sincronizacion_rag}
+\end{figure}
+
+\subsubsection{Activación de un Sistema Fuzzy}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/activacion_sistema_fuzzy.png}
+	\caption{Diagrama de secuencia: Activación de un Sistema Fuzzy. Fuente: Elaboración propia.}
+	\label{fig:act_activacion_fuzzy}
+\end{figure}
+
+\subsubsection{Creación de un Sistema Fuzzy}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/crear_sistema_fuzzy.png}
+	\caption{Diagrama de secuencia: Creación de un Sistema Fuzzy. Fuente: Elaboración propia.}
+	\label{fig:act_crear_sistema_fuzzy}
+\end{figure}
+
+\subsubsection{Clonar un Sistema Fuzzy}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/clonar_sistema_fuzzy.png}
+	\caption{Diagrama de secuencia: Clonar un Sistema Fuzzy. Fuente: Elaboración propia.}
+	\label{fig:act_clonacion_fuzzy}
+\end{figure}
+
+\subsubsection{Exportar un Sistema Fuzzy}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/exportar_sistema_fuzzy.png}
+	\caption{Diagrama de secuencia: Exportar un Sistema Fuzzy. Fuente: Elaboración propia.}
+	\label{fig:act_exportar_sistema_fuzzy}
+\end{figure}
+
+\subsubsection{Importar un Sistema Fuzzy}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/importar_sistema_fuzzy.png}
+	\caption{Diagrama de secuencia: Importar un Sistema Fuzzy. Fuente: Elaboración propia.}
+	\label{fig:act_importar_fuzzy}
+\end{figure}
+
+\subsubsection{Gestión de Variables Fuzzy}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/gestion_variables_difusas.png}
+	\caption{Diagrama de secuencia: Gestión de Variables Fuzzy. Fuente: Elaboración propia.}
+	\label{fig:act_gestion_variables_fuzzy}
+\end{figure}
+
+\subsubsection{Gestión de Términos Fuzzy}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/gestion_terminos_difusos.png}
+	\caption{Diagrama de secuencia: Gestión de Términos Fuzzy. Fuente: Elaboración propia.}
+	\label{fig:act_terminos_fuzzy}
+\end{figure}
+
+\subsubsection{Gestión de Reglas Difusas}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/gestion_reglas_difusas.png}
+	\caption{Diagrama de secuencia: Gestión de Reglas Difusas. Fuente: Elaboración propia.}
+	\label{fig:act_gestion_reglas_fuzzy}
+\end{figure}
+
+\subsubsection{Evaluación Fuzzy hecha para Lecturas de Sensores}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/Evaluacion_fuzzy.png}
+	\caption{Diagrama de secuencia: Evaluación Fuzzy hecha para Lecturas de Sensores. Fuente: Elaboración propia.}
+	\label{fig:act_evaluacion_fuzzy}
+\end{figure}
+
+\subsubsection{Simulación de Activación en un Sistema Fuzzy}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_actividades/simulacion_evaluacion_fuzzy.png}
+	\caption{Diagrama de secuencia: Simulación de Activación en un Sistema Fuzzy. Fuente: Elaboración propia.}
+	\label{fig:act_simulacion_activacion}
+\end{figure}

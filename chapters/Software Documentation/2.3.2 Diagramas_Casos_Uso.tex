@@ -1,0 +1,301 @@
+Se aclara que el sistema se realizó para que fuera lo suficientemente granular a la hora de crear roles, por esto, el software permite al administrador crear roles y asignarlos al usuario según la necesidad, estos roles al ser manejados con scopes permiten un uso de los servicios de manera controlada. Por otro lado, los diagramas del administrador se dividen en servicios para que los diagramas sean más entendibles, cada una de las funcionalidades de los servicios requieren de un previo inicio de sesión pero no esta aclarado en el diagrama para evitar obstruir la información.
+
+\begin{table}[H]
+\centering
+\begin{singlespacetable}
+\caption{Definición de roles}
+\label{tab:rol_administrador}
+\begin{tabular}{|p{0.25\textwidth}|p{0.70\textwidth}|}
+\hline
+\textbf{Rol} & \textbf{Descripción} \\
+\hline
+Administrador & Al Igual que en la primera versión es el usuario que tiene los permisos completos del sistema. Puede gestionar usuarios, roles, permisos, visualizar datos de sensores, generar reportes, controlar completamente la información de los servicios de lógica difusa, notificaciones, clima, inteligencia de negocio, y chatbot. Tiene acceso total a todas las funcionalidades de la plataforma. \\
+\hline
+Visualizador & Usuario ejemplo de lo que un administrador puede crear, este cuenta con permisos de solo lectura en el sistema. Puede visualizar datos de sensores, generar reportes, consultar información del sistema de control difuso y ver el estado de dispositivos ESP32, pero no puede gestionar usuarios, roles ni permisos. \\
+\hline
+\end{tabular}
+\end{singlespacetable}
+\end{table}
+
+\subsubsection{Diagrama de Casos de Uso del Administrador}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_casos_uso/Administrador Sistema Auth.png}
+	\caption{Diagrama de casos de uso para el rol de administrador en el servicio de autenticación.}
+	\label{fig:casos_uso_administrador_auth}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Funcionalidades del administrador en el servicio de autenticación}
+		\label{tab:funcionalidades_administrador_auth}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Funcionalidad} & \textbf{Descripción} \\
+			\hline
+			Iniciar sesión & Autenticarse en el sistema con credenciales válidas para acceder a la plataforma. \\
+			\hline
+			Cerrar sesión & Finalizar la sesión activa y salir de forma segura del sistema. \\
+			\hline
+			Ver perfil & Consultar la información personal del usuario administrador. \\
+			\hline
+			Ver usuarios & Visualizar el listado de usuarios registrados en el sistema. \\
+			\hline
+			Agregar usuario & Registrar un nuevo usuario en la plataforma. \\
+			\hline
+			Editar usuario & Modificar la información de un usuario existente. \\
+			\hline
+			Eliminar usuario & Eliminar un usuario registrado del sistema. \\
+			\hline
+			Ver sesiones de usuario & Consultar las sesiones activas e históricas de los usuarios. \\
+			\hline
+			Revocar sesión & Invalidar manualmente una sesión activa de cualquier usuario. \\
+			\hline
+			Ver roles & Consultar los roles disponibles en el sistema. \\
+			\hline
+			Agregar roles & Crear nuevos roles con sus permisos asociados. \\
+			\hline
+			Editar roles & Modificar la configuración o permisos de un rol existente. \\
+			\hline
+			Eliminar roles & Eliminar roles que ya no se necesiten en el sistema. \\
+			\hline
+			Ver permisos & Consultar la lista de permisos disponibles para asociarlos a un rol. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_casos_uso/administrador_servicio_fuzzy.png}
+	\caption{Diagrama de casos de uso para el rol de administrador en el servicio fuzzy.}
+	\label{fig:casos_uso_administrador_fuzzy}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Funcionalidades del administrador en el servicio fuzzy}
+		\label{tab:funcionalidades_administrador_fuzzy}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Funcionalidad} & \textbf{Descripción} \\
+			\hline
+			Ver sistemas fuzzy & Consultar el listado de sistemas fuzzy registrados. \\
+			\hline
+			Filtrar sistemas fuzzy & Aplicar filtros para buscar sistemas fuzzy específicos. \\
+			\hline
+			Crear sistema fuzzy & Registrar un nuevo sistema fuzzy en la plataforma. \\
+			\hline
+			Importar sistema fuzzy & Cargar un sistema fuzzy desde un archivo o fuente externa. \\
+			\hline
+			Exportar sistema fuzzy & Descargar o extraer la configuración de un sistema fuzzy existente. \\
+			\hline
+			Duplicar sistema fuzzy & Generar una copia de un sistema fuzzy para reutilizar su configuración. \\
+			\hline
+			Ver un sistema fuzzy a detalle & Consultar la configuración completa y los componentes de un sistema fuzzy específico. \\
+			\hline
+			CRUD variables fuzzy & Crear, leer, actualizar y eliminar variables del sistema fuzzy. \\
+			\hline
+			CRUD términos fuzzy & Gestionar los términos lingüísticos asociados a las variables fuzzy. \\
+			\hline
+			CRUD reglas fuzzy & Crear, consultar, editar y eliminar reglas del sistema fuzzy. \\
+			\hline
+			Simular salida en sistema fuzzy & Ejecutar una simulación para evaluar la salida del sistema fuzzy con ciertos valores de entrada. \\
+			\hline
+			Ver historial de evaluaciones & Consultar las evaluaciones realizadas previamente sobre el sistema fuzzy. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_casos_uso/administrador_servicio_Inteligencia_negocio.png}
+	\caption{Diagrama de casos de uso para el rol de administrador en el servicio de inteligencia de negocio.}
+	\label{fig:casos_uso_administrador_bi}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Funcionalidades del administrador en el servicio de inteligencia de negocio}
+		\label{tab:funcionalidades_administrador_bi}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Funcionalidad} & \textbf{Descripción} \\
+			\hline
+			Ver costos de un servicio & Consultar los costos asociados a un servicio específico (Agua,Electricidad, Nutrientes). \\
+			\hline
+			Crear costo de servicio & Registrar un nuevo costo para un servicio. \\
+			\hline
+			Editar costo de servicio & Modificar la información de un costo previamente registrado. \\
+			\hline
+			Eliminar costo de servicio & Eliminar un costo registrado de un servicio. \\
+			\hline
+			Ver consumos registrados & Consultar el historial o listado de consumos almacenados en el sistema. \\
+			\hline
+			Crear consumos & Registrar nuevos consumos en la plataforma. \\
+			\hline
+			Editar consumos & Modificar datos de consumos previamente registrados. \\
+			\hline
+			Eliminar consumos & Eliminar registros de consumos del sistema. \\
+			\hline
+			Filtrar consumos & Aplicar filtros para localizar consumos específicos. \\
+			\hline
+			Ver ciclos productivos & Consultar el listado de ciclos productivos registrados en el sistema. \\
+			\hline
+			Crear consumos & Registrar nuevos ciclo productivo en la plataforma. \\
+			\hline
+			Eliminar consumos & Eliminar registros de ciclos productivos del sistema. \\
+			\hline
+			Realizar análisis de rentabilidad & Ejecutar análisis para evaluar la rentabilidad con base en costos y consumos registrados de un ciclo de producción específico. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_casos_uso/administrador_servicio_weather.png}
+	\caption{Diagrama de casos de uso para el rol de administrador en el servicio de meteorología.}
+	\label{fig:casos_uso_administrador_meteorologia}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Funcionalidades del administrador en el servicio de meteorología}
+		\label{tab:funcionalidades_administrador_meteorologia}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Funcionalidad} & \textbf{Descripción} \\
+			\hline
+			Ver información meteorológica & Consultar los datos meteorológicos relacionados con el entorno monitoreado. \\
+			\hline
+			Ver configuración de umbrales de alertas & Revisar los valores configurados para disparar alertas meteorológicas. \\
+			\hline
+			Editar configuración de umbrales de alertas & Modificar los umbrales definidos para la generación de alertas. \\
+			\hline
+			Ver historial de alertas meteorológicas & Consultar el registro histórico de alertas emitidas por el sistema. \\
+			\hline
+			Filtrar historial de alertas & Aplicar filtros para buscar alertas por fecha, tipo u otros criterios. \\
+			\hline
+			Marcar alerta como leída & Cambiar el estado de una alerta para indicar que ya fue revisada. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_casos_uso/administrador_servicio_notification.png}
+	\caption{Diagrama de casos de uso para el rol de administrador en el servicio de notificaciones.}
+	\label{fig:casos_uso_administrador_notificaciones}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Funcionalidades del administrador en el servicio de notificaciones}
+		\label{tab:funcionalidades_administrador_notificaciones}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Funcionalidad} & \textbf{Descripción} \\
+			\hline
+			Ver canales de notificación & Consultar los canales de notificación disponibles para el usuario. \\
+			\hline
+			Activar/Desactivar canales de notificación & Habilitar o deshabilitar canales de notificación según las preferencias del usuario. \\
+			\hline
+			Recibir notificaciones & Recibir alertas o mensajes enviados por el sistema a través de los canales configurados. \\
+			\hline
+			Configurar horas de silencio & Definir rangos horarios en los que no se deben enviar notificaciones. \\
+			\hline
+			Ver dispositivos registrados & Consultar los dispositivos asociados para el envío o recepción de notificaciones. \\
+			\hline
+			Ver el historial de notificaciones & Revisar las notificaciones enviadas o recibidas anteriormente. \\
+			\hline
+			Configurar resumen diario & Definir la generación o recepción de un resumen diario de notificaciones o eventos. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_casos_uso/administrador_servicio_restantes.png}
+	\caption{Diagrama de casos de uso para el rol de administrador en el servicio de actuator, sensor y chatbot.}
+	\label{fig:casos_uso_administrador_actuator_sensor_chatbot}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{singlespacetable}
+		\caption{Funcionalidades del administrador en el servicio de actuator, sensor y chatbot}
+		\label{tab:funcionalidades_administrador_actuator_sensor_chatbot}
+		\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+			\hline
+			\textbf{Funcionalidad} & \textbf{Descripción} \\
+			\hline
+			Ver lecturas de sensores & Visualizar las lecturas actuales e históricas de los sensores del sistema. \\
+			\hline
+			Filtrar lecturas & Aplicar filtros por fecha, sensor o variable para localizar lecturas específicas. \\
+			\hline
+			Generar reporte & Crear reportes a partir de las lecturas o datos consultados. \\
+			\hline
+			Ver cola de procesos en ESP32 & Monitorear los procesos, tareas o comandos en ejecución o pendientes en los dispositivos ESP32. \\
+			\hline
+			Ver estado del ESP32 & Consultar el estado general, conectividad o disponibilidad de los nodos ESP32. \\
+			\hline
+			Ver sesiones de conversación & Consultar las sesiones de conversación registradas con el chatbot. \\
+			\hline
+			Crear sesión de conversación & Iniciar una nueva sesión de interacción con el chatbot. \\
+			\hline
+			Escribir y enviar mensajes al chatbot & Redactar y enviar mensajes dentro de una sesión de conversación activa con el chatbot. \\
+			\hline
+		\end{tabular}
+	\end{singlespacetable}
+\end{table}
+
+\subsubsection{Diagrama de Casos de Uso del Visualizador}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{./src/img/modelado_uml/diagramas_casos_uso/caso-de-uso-visualizador.png}
+    \caption{Diagrama de casos de uso para el rol de visualizador.}
+    \label{fig:casos_uso_visualizador}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{singlespacetable}
+\caption{Funcionalidades del visualizador}
+\label{tab:funcionalidades_visualizador}
+\begin{tabular}{|p{0.35\textwidth}|p{0.60\textwidth}|}
+\hline
+\textbf{Funcionalidad} & \textbf{Descripción} \\
+\hline
+Iniciar sesión & Autenticarse en el sistema con credenciales válidas para acceder a la plataforma. \\
+\hline
+Cerrar sesión & Finalizar la sesión activa y salir de forma segura del sistema. \\
+\hline
+Ver perfil & Consultar la información personal del usuario autenticado. \\
+\hline
+Ver lecturas de sensores & Visualizar las lecturas actuales e históricas de todos los sensores del invernadero. \\
+\hline
+Filtrar lecturas de sensores & Aplicar filtros por fecha, sensor o variable para buscar lecturas específicas. \\
+\hline
+Generar reporte de lecturas & Crear reportes con las lecturas históricas seleccionadas. \\
+\hline
+Ver información meteorológica & Consultar datos meteorológicos externos relacionados con el invernadero. \\
+\hline
+Ver cola de procesos en ESP32 & Monitorear los comandos y rutinas en ejecución en los dispositivos ESP32. \\
+\hline
+Consultar reglas difusas & Visualizar las reglas del sistema de lógica difusa configuradas. \\
+\hline
+Ver estado de ESP32 & Consultar el estado de conectividad y rendimiento de los nodos ESP32. \\
+\hline
+\end{tabular}
+\end{singlespacetable}
+\end{table}
